@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+
+{% block title %}SmartLibrary - Discover Your Next Great Read{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   HOME PAGE STYLES
+═══════════════════════════════════════ */
+
+/* ── Hero ── */
+.hero {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 2.5rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2.5rem;
+}
+
+.hero-text h1 {
+    font-family: 'Merriweather', Georgia, serif;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.6rem;
+    color: var(--white);
+}
+
+.hero-text h1 span {
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-text p {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+    max-width: 480px;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.hero-actions .btn {
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    border-radius: 20px;
+}
+
+/* Author illustration side */
+.hero-illustration {
+    position: relative;
+    width: 180px;
+    flex-shrink: 0;
+}
+
+.author-svg-wrap {
+    width: 170px;
+    height: 200px;
+    position: relative;
+}
+
+/* ── Book Quote ── */
+.book-quote {
+    background: linear-gradient(135deg, rgba(79,124,255,0.08), rgba(0,212,255,0.05));
+    border-left: 3px solid var(--blue);
+    border-radius: 0 12px 12px 0;
+    padding: 1rem 1.4rem;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.book-quote .quote-icon {
+    color: var(--blue);
+    font-size: 1.4rem;
+    opacity: 0.7;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.book-quote blockquote {
+    margin: 0;
+    font-family: 'Merriweather', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--text);
+}
+
+.book-quote cite {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-style: normal;
+    font-family: 'Lato', sans-serif;
+}
+
+/* ── Section Header ── */
+.section-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+}
+
+.section-hd h2 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin: 0;
+}
+
+.section-hd a {
+    font-size: 0.8rem;
+    color: var(--blue);
+    text-decoration: none;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.section-hd a:hover { opacity: 1; }
+
+/* ── Book Cards ── */
+.books-row {
+    min-width: 0;
+    align-items: start;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+
+@media (max-width: 1200px) { .books-row { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 992px)  { .books-row { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 768px)  { .books-row { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px)  { .books-row { grid-template-columns: repeat(2, 1fr); } }
+
+.book-card {
+    display: block;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform 0.2s ease;
+    min-width: 0;
+    overflow: hidden;
+    align-self: start;
+}
+
+.book-card:hover { transform: translateY(-4px); }
+.book-card:hover .book-cover-wrap { box-shadow: 0 8px 24px rgba(79,124,255,0.25); }
+
+.book-cover-wrap {
+    position: relative;
+    width: 100%;
+    padding-bottom: 150%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg3);
+    margin-bottom: 0.6rem;
+    box-shadow: 3px 3px 10px rgba(0,0,0,0.4);
+    transition: box-shadow 0.2s ease;
+}
+
+.book-cover-wrap img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Book spine fallback */
+.book-spine {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 8px;
+    background: var(--spine-color, linear-gradient(160deg, #1e2d5a, #0d1a3a));
+    border-left: 3px solid var(--spine-accent, #4f7cff);
+}
+
+.book-spine::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 5px;
+    background: rgba(0,0,0,0.2);
+}
+
+.spine-title {
+    font-family: 'Merriweather', serif;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.92);
+    line-height: 1.3;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.spine-author {
+    font-size: 0.55rem;
+    color: rgba(255,255,255,0.55);
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.spine-initial {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.8);
+    flex-shrink: 0;
+}
+
+.trending-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: white;
+}
+
+.card-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin: 0 0 0.15rem;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.25;
+    width: 100%;
+    word-break: break-word;
+}
+
+.card-author {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin: 0;
+    width: 100%;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── CTA Strip ── */
+.cta-strip {
+    background: linear-gradient(135deg, rgba(79,124,255,0.12), rgba(0,212,255,0.06));
+    border: 1px solid var(--border-glow);
+    border-radius: 14px;
+    padding: 1.4rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0;
+}
+
+.cta-strip p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text);
+}
+
+.cta-strip p strong { color: var(--white); }
+
+.cta-strip .btn {
+    padding: 8px 22px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* ── Responsive hero ── */
+@media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-illustration { display: none; }
+    .hero-text h1 { font-size: 1.6rem; }
+    .books-row { grid-template-columns: repeat(3, 1fr); }
+    .cta-strip { flex-direction: column; text-align: center; }
+}
+
+/* ── Spine color palette (cycled by index) ── */
+.spine-0 { --spine-color: linear-gradient(160deg,#1b2d52,#0a1628); --spine-accent:#4f7cff; }
+.spine-1 { --spine-color: linear-gradient(160deg,#2d1b3d,#150d20); --spine-accent:#b07aff; }
+.spine-2 { --spine-color: linear-gradient(160deg,#1a2e20,#0b1810); --spine-accent:#4ecb8a; }
+.spine-3 { --spine-color: linear-gradient(160deg,#2e1a1a,#180a0a); --spine-accent:#e86b8a; }
+.spine-4 { --spine-color: linear-gradient(160deg,#2a2010,#160f00); --spine-accent:#e8b84b; }
+.spine-5 { --spine-color: linear-gradient(160deg,#0e2832,#061318); --spine-accent:#00d4ff; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══ -->
+<div class="hero">
+    <div class="hero-text">
+        <h1>Find Your Next <span>Great Read</span></h1>
+        <p>AI-powered recommendations across {{ "{:,}".format(stats.total_books) }}+ books — personalised just for you.</p>
+        {% if not current_user.is_authenticated %}
+        <div class="hero-actions">
+            <a href="/auth/register" class="btn btn-primary">Get Started Free</a>
+            <a href="/catalog" class="btn btn-secondary">Browse Books</a>
+        </div>
+        {% else %}
+        <div class="hero-actions">
+            <a href="/recommendations" class="btn btn-primary"><i class="fas fa-magic me-1"></i> For You</a>
+            <a href="/catalog" class="btn btn-secondary">Browse All</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Author SVG Illustration -->
+    <div class="hero-illustration d-none d-lg-block">
+        <svg viewBox="0 0 170 210" fill="none" xmlns="http://www.w3.org/2000/svg" class="author-svg-wrap">
+            <!-- Armchair -->
+            <rect x="20" y="140" width="130" height="60" rx="12" fill="#1a1e2a" stroke="#232840" stroke-width="1.5"/>
+            <rect x="10" y="120" width="20" height="90" rx="8" fill="#1a1e2a" stroke="#232840" stroke-width="1.5"/>
+            <rect x="140" y="120" width="20" height="90" rx="8" fill="#1a1e2a" stroke="#232840" stroke-width="1.5"/>
+            <rect x="18" y="108" width="134" height="40" rx="10" fill="#161b26" stroke="#232840" stroke-width="1.5"/>
+            <!-- Person body -->
+            <rect x="55" y="110" width="60" height="55" rx="8" fill="#1d2336"/>
+            <!-- Head -->
+            <circle cx="85" cy="90" r="22" fill="#2a2035"/>
+            <!-- Hair -->
+            <ellipse cx="85" cy="72" rx="22" ry="10" fill="#0d0f14"/>
+            <rect x="63" y="72" width="8" height="20" rx="4" fill="#0d0f14"/>
+            <rect x="99" y="72" width="8" height="20" rx="4" fill="#0d0f14"/>
+            <!-- Glasses -->
+            <rect x="70" y="88" width="14" height="10" rx="5" fill="none" stroke="#4f7cff" stroke-width="1.5"/>
+            <rect x="86" y="88" width="14" height="10" rx="5" fill="none" stroke="#4f7cff" stroke-width="1.5"/>
+            <line x1="84" y1="93" x2="86" y2="93" stroke="#4f7cff" stroke-width="1.5"/>
+            <!-- Book in hands -->
+            <rect x="58" y="148" width="54" height="38" rx="3" fill="#4f7cff" opacity="0.9"/>
+            <rect x="58" y="148" width="27" height="38" rx="3" fill="#2a55cc"/>
+            <line x1="85" y1="148" x2="85" y2="186" stroke="#1a2a6e" stroke-width="1"/>
+            <!-- Page lines -->
+            <line x1="90" y1="158" x2="106" y2="158" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            <line x1="90" y1="164" x2="106" y2="164" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            <line x1="90" y1="170" x2="106" y2="170" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            <line x1="90" y1="176" x2="106" y2="176" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+            <!-- Arms -->
+            <rect x="42" y="140" width="20" height="12" rx="6" fill="#2a2035"/>
+            <rect x="108" y="140" width="20" height="12" rx="6" fill="#2a2035"/>
+            <!-- Ambient glow -->
+            <circle cx="85" cy="90" r="35" fill="rgba(79,124,255,0.04)"/>
+            <!-- Small floating stars -->
+            <circle cx="30" cy="50" r="1.5" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="148" cy="35" r="1" fill="rgba(255,255,255,0.3)"/>
+            <circle cx="158" cy="80" r="1.5" fill="rgba(0,212,255,0.5)"/>
+            <circle cx="18" cy="95" r="1" fill="rgba(79,124,255,0.6)"/>
+        </svg>
+    </div>
+</div>
+
+<!-- ═══ QUOTE ═══ -->
+<div class="book-quote">
+    <i class="fas fa-quote-left quote-icon"></i>
+    <div>
+        <blockquote>
+            "A reader lives a thousand lives before he dies. The man who never reads lives only one."
+            <cite>— George R.R. Martin</cite>
+        </blockquote>
+    </div>
+</div>
+
+<!-- ═══ POPULAR BOOKS ═══ -->
+<div class="section-hd">
+    <h2>Popular This Week</h2>
+    <a href="/catalog?sort=trending">See all →</a>
+</div>
+<div class="books-row">
+    {% for book in trending_books[:6] %}
+    {% set spine_idx = loop.index0 % 6 %}
+    <a href="/catalog/{{ book.book_id }}" class="book-card">
+        <div class="book-cover-wrap">
+            {% if book.cover_image_url %}
+            <img src="{{ book.cover_image_url }}"
+                 alt="{{ book.title }}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            {% endif %}
+            <div class="book-spine spine-{{ spine_idx }}"
+                 {% if book.cover_image_url %}style="display:none"{% endif %}>
+                <div class="spine-initial">{{ book.title[0].upper() }}</div>
+                <div class="spine-title">{{ book.title }}</div>
+                <div class="spine-author">{{ book.author or '' }}</div>
+            </div>
+            {% if book.borrow_count %}
+            <span class="trending-badge">🔥 {{ book.borrow_count }}</span>
+            {% endif %}
+        </div>
+        <p class="card-title">{{ book.title }}</p>
+        <p class="card-author">{{ book.author }}</p>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- ═══ RECENTLY ADDED ═══ -->
+<div class="section-hd">
+    <h2>Recently Added</h2>
+    <a href="/catalog?sort=new">See all →</a>
+</div>
+<div class="books-row">
+    {% for book in recent_books[:6] %}
+    {% set spine_idx = (loop.index0 + 3) % 6 %}
+    <a href="/catalog/{{ book.book_id }}" class="book-card">
+        <div class="book-cover-wrap">
+            {% if book.cover_image_url %}
+            <img src="{{ book.cover_image_url }}"
+                 alt="{{ book.title }}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            {% endif %}
+            <div class="book-spine spine-{{ spine_idx }}"
+                 {% if book.cover_image_url %}style="display:none"{% endif %}>
+                <div class="spine-initial">{{ book.title[0].upper() }}</div>
+                <div class="spine-title">{{ book.title }}</div>
+                <div class="spine-author">{{ book.author or '' }}</div>
+            </div>
+        </div>
+        <p class="card-title">{{ book.title }}</p>
+        <p class="card-author">{{ book.author }}</p>
+    </a>
+    {% endfor %}
+</div>
+
+<!-- ═══ CTA (unauthenticated only) ═══ -->
+{% if not current_user.is_authenticated %}
+<div class="cta-strip">
+    <p><strong>Ready to find your next favourite?</strong> Join {{ stats.total_users }}+ readers on SmartLibrary.</p>
+    <a href="/auth/register" class="btn btn-primary">Join Free</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Spine fallback: ensure onerror fires even for cached broken images
+document.querySelectorAll('.book-cover-wrap img').forEach(img => {
+    if (img.complete && !img.naturalWidth) {
+        img.style.display = 'none';
+        const spine = img.nextElementSibling;
+        if (spine) spine.style.display = 'flex';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Cold Start Books — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   COLD START BOOKS
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Warning banner ── */
+.cold-banner {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: rgba(232,184,75,0.08); border: 1px solid rgba(232,184,75,0.22);
+    border-radius: 12px; padding: 0.9rem 1.2rem; margin-bottom: 1.4rem;
+}
+.cold-banner i { color: var(--gold); font-size: 1.1rem; flex-shrink: 0; }
+.cold-banner p { font-size: 0.85rem; color: var(--text); margin: 0; }
+.cold-banner strong { color: var(--gold); }
+
+/* ── Table card ── */
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { color: var(--cyan); font-size: 0.85rem; }
+.record-count { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Table ── */
+.b-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.b-table th {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+}
+.b-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text); vertical-align: middle;
+}
+.b-table tr:last-child td { border-bottom: none; }
+.b-table tr:hover td { background: rgba(79,124,255,0.04); }
+
+.id-chip {
+    font-size: 0.68rem; color: var(--muted); font-family: monospace;
+    background: var(--bg3); padding: 2px 7px; border-radius: 6px;
+}
+
+/* ── Book cell with thumbnail ── */
+.book-cell { display: flex; align-items: center; gap: 0.75rem; }
+.book-thumb {
+    width: 36px; height: 52px; border-radius: 4px; overflow: hidden;
+    flex-shrink: 0; position: relative; box-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+}
+.book-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-thumb-spine {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.9rem; color: rgba(255,255,255,0.8);
+}
+.spine-c0{background:linear-gradient(160deg,#1b2d52,#0a1628);border-left:2px solid #4f7cff}
+.spine-c1{background:linear-gradient(160deg,#2d1b3d,#150d20);border-left:2px solid #b07aff}
+.spine-c2{background:linear-gradient(160deg,#1a2e20,#0b1810);border-left:2px solid #4ecb8a}
+.spine-c3{background:linear-gradient(160deg,#2e1a1a,#180a0a);border-left:2px solid #e86b8a}
+.spine-c4{background:linear-gradient(160deg,#2a2010,#160f00);border-left:2px solid #e8b84b}
+.spine-c5{background:linear-gradient(160deg,#0e2832,#061318);border-left:2px solid #00d4ff}
+
+.book-info-title {
+    font-weight: 600; color: var(--white); line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.book-info-author { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+/* ── Pills ── */
+.pill-genre { display: inline-flex; padding: 3px 10px; border-radius: 10px; font-size: 0.68rem; font-weight: 700; background: rgba(0,212,255,0.1); color: var(--cyan); }
+
+/* ── Action buttons ── */
+.action-btns { display: flex; gap: 0.35rem; }
+.btn-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; text-decoration: none; border: 1px solid;
+    transition: all 0.2s; cursor: pointer; background: transparent;
+}
+.btn-icon.view { border-color: rgba(0,212,255,0.25);  color: var(--cyan); }
+.btn-icon.edit { border-color: rgba(232,184,75,0.25); color: var(--gold); }
+.btn-icon.view:hover { background: rgba(0,212,255,0.1); }
+.btn-icon.edit:hover { background: rgba(232,184,75,0.1); }
+
+/* ── Empty ── */
+.b-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+.b-empty i { font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 0.6rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-snowflake me-2" style="color:var(--cyan);font-size:1.1rem;"></i>Cold Start Books</h1>
+        <p>Books that have never been borrowed</p>
+    </div>
+    <a href="{{ url_for('admin.analytics') }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Analytics
+    </a>
+</div>
+
+<!-- Warning banner -->
+{% if books %}
+<div class="cold-banner">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>
+        <strong>{{ books|length }} book{{ 's' if books|length != 1 else '' }}</strong>
+        have never been borrowed. Consider promoting these titles or featuring them
+        on the homepage to drive engagement.
+    </p>
+</div>
+{% endif %}
+
+<!-- Table -->
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-snowflake"></i> Never Borrowed</h2>
+        <span class="record-count">{{ books|length }} book{{ 's' if books|length != 1 else '' }}</span>
+    </div>
+
+    {% if books %}
+    <table class="b-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Book</th>
+                <th>Genre</th>
+                <th>Year</th>
+                <th>Available</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            {% set ci = book.book_id % 6 %}
+            <tr>
+                <td><span class="id-chip">#{{ book.book_id }}</span></td>
+
+                <td>
+                    <div class="book-cell">
+                        <div class="book-thumb">
+                            {% if book.cover_image_url %}
+                            <img src="{{ book.cover_image_url }}" alt="{{ book.title }}"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            {% endif %}
+                            <div class="book-thumb-spine spine-c{{ ci }}"
+                                 {% if book.cover_image_url %}style="display:none"{% endif %}>
+                                {{ book.title[0].upper() }}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="book-info-title">
+                                {{ book.title[:52] }}{% if book.title|length > 52 %}…{% endif %}
+                            </div>
+                            <div class="book-info-author">{{ book.author }}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <td>
+                    {% if book.genre %}
+                    <span class="pill-genre">{{ book.genre }}</span>
+                    {% else %}
+                    <span style="color:var(--muted);font-size:0.75rem;">—</span>
+                    {% endif %}
+                </td>
+
+                <td style="color:var(--muted);">
+                    {{ book.publication_year or '—' }}
+                </td>
+
+                <td>
+                    {% if book.available_copies > 0 %}
+                    <span style="color:var(--green);font-size:0.78rem;font-weight:600;">
+                        {{ book.available_copies }} free
+                    </span>
+                    {% else %}
+                    <span style="color:var(--muted);font-size:0.78rem;">0</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <div class="action-btns">
+                        <a href="/catalog/{{ book.book_id }}" class="btn-icon view"
+                           target="_blank" title="View in catalog">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.edit_book', book_id=book.book_id) }}"
+                           class="btn-icon edit" title="Edit book">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <div class="b-empty">
+        <i class="fas fa-check-circle" style="color:var(--green);opacity:1;"></i>
+        <p style="color:var(--green);font-weight:600;">All books have been borrowed at least once!</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.book-thumb img').forEach(img => {
+        if (img.complete && !img.naturalWidth) {
+            img.style.display = 'none';
+            const spine = img.nextElementSibling;
+            if (spine) spine.style.display = 'flex';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block title %}Edit User — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 { font-family: 'Merriweather', serif; font-size: 1.4rem; font-weight: 700; color: var(--white); margin: 0; }
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+.edit-grid { display: grid; grid-template-columns: 1fr 260px; gap: 1.4rem; align-items: start; }
+@media(max-width:900px) { .edit-grid { grid-template-columns: 1fr; } }
+
+.form-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.form-card-header {
+    padding: 0.85rem 1.3rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.88rem; font-weight: 700; color: var(--white);
+}
+.form-card-header i { color: var(--blue); }
+.form-card-body { padding: 1.4rem; }
+
+.f-label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+.f-label .req { color: var(--pink); margin-left: 2px; }
+.f-group { margin-bottom: 1rem; }
+.f-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+@media(max-width:580px) { .field-row { grid-template-columns: 1fr; } }
+.form-divider { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+
+.pw-wrap { position: relative; }
+.pw-wrap .form-control { padding-right: 2.6rem; }
+.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.82rem; padding: 4px; }
+.pw-toggle:hover { color: var(--text); }
+
+.form-actions { display: flex; gap: 0.6rem; padding-top: 0.5rem; border-top: 1px solid var(--border); margin-top: 1.2rem; }
+.btn-submit {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 22px; font-size: 0.88rem; font-weight: 600; border-radius: 20px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    border: none; color: white; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(79,124,255,0.3);
+}
+.btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,124,255,0.45); }
+.btn-cancel {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 18px; font-size: 0.85rem; font-weight: 600; border-radius: 20px;
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    text-decoration: none; transition: all 0.2s;
+}
+.btn-cancel:hover { border-color: var(--pink); color: var(--pink); }
+
+/* sidebar */
+.sidebar-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 1rem; }
+.sidebar-card-header {
+    padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border);
+    font-size: 0.82rem; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 0.4rem;
+}
+.sidebar-card-header i { color: var(--blue); }
+.sidebar-card-body { padding: 1.1rem; }
+
+.user-avatar-lg {
+    width: 64px; height: 64px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.5rem; color: white; margin: 0 auto 0.75rem;
+}
+.avatar-admin  { background: linear-gradient(135deg, #e86b8a, #c04060); }
+.avatar-patron { background: linear-gradient(135deg, #4f7cff, #2a50cc); }
+
+.stat-row { display: flex; justify-content: space-between; padding: 0.45rem 0; border-bottom: 1px solid rgba(35,40,64,0.5); font-size: 0.82rem; }
+.stat-row:last-child { border-bottom: none; }
+.stat-row span { color: var(--muted); }
+.stat-row strong { color: var(--white); }
+
+/* danger zone */
+.danger-zone { background: var(--card); border: 1px solid rgba(232,107,138,0.3); border-radius: 14px; overflow: hidden; }
+.danger-zone-header { padding: 0.75rem 1.1rem; border-bottom: 1px solid rgba(232,107,138,0.2); font-size: 0.82rem; font-weight: 700; color: var(--pink); display: flex; align-items: center; gap: 0.4rem; }
+.danger-zone-body { padding: 1.1rem; }
+.btn-delete {
+    display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+    width: 100%; padding: 9px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+    background: transparent; border: 1px solid rgba(232,107,138,0.4); color: var(--pink);
+    cursor: pointer; transition: all 0.2s;
+}
+.btn-delete:hover { background: rgba(232,107,138,0.12); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-user-edit me-2" style="color:var(--blue);font-size:1.1rem;"></i>Edit User</h1>
+        <p>Editing @{{ user.username }}</p>
+    </div>
+    <a href="{{ url_for('admin.user_detail', user_id=user.user_id) }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Profile
+    </a>
+</div>
+
+<div class="edit-grid">
+
+    <!-- ── Form ── -->
+    <div class="form-card">
+        <div class="form-card-header">
+            <i class="fas fa-user-edit"></i> User Details
+        </div>
+        <div class="form-card-body">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- Name + Email -->
+                <div class="field-row">
+                    <div>
+                        <label class="f-label">Full Name</label>
+                        <input type="text" name="full_name" class="form-control"
+                               value="{{ user.full_name or '' }}" placeholder="Full name">
+                    </div>
+                    <div>
+                        <label class="f-label">Email <span class="req">*</span></label>
+                        <input type="email" name="email" class="form-control"
+                               value="{{ user.email }}" required>
+                    </div>
+                </div>
+
+                <!-- Role + Status -->
+                <div class="field-row">
+                    <div>
+                        <label class="f-label">Role</label>
+                        <select name="user_type" class="form-control">
+                            <option value="patron"  {% if user.user_type == 'patron'  %}selected{% endif %}>Patron</option>
+                            <option value="admin"   {% if user.user_type == 'admin'   %}selected{% endif %}>Admin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="f-label">Account Status</label>
+                        <select name="account_status" class="form-control">
+                            <option value="active"   {% if user.account_status == 'active'   %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if user.account_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                            <option value="suspended"{% if user.account_status == 'suspended'%}selected{% endif %}>Suspended</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="form-divider">
+
+                <!-- Password reset -->
+                <div class="f-group">
+                    <label class="f-label">New Password <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;">(leave blank to keep current)</span></label>
+                    <div class="pw-wrap">
+                        <input type="password" name="new_password" id="pwField"
+                               class="form-control" placeholder="Min. 6 characters"
+                               autocomplete="new-password">
+                        <button type="button" class="pw-toggle" onclick="togglePw()">
+                            <i class="fas fa-eye" id="pwIcon"></i>
+                        </button>
+                    </div>
+                    <p class="f-hint">Only fill this in if you want to reset the user's password.</p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <a href="{{ url_for('admin.user_detail', user_id=user.user_id) }}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div>
+        <!-- Profile card -->
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <i class="fas fa-id-card"></i> Account Info
+            </div>
+            <div class="sidebar-card-body" style="text-align:center;">
+                <div class="user-avatar-lg {{ 'avatar-admin' if user.user_type == 'admin' else 'avatar-patron' }}">
+                    {{ user.full_name[0].upper() if user.full_name else user.username[0].upper() }}
+                </div>
+                <p style="font-weight:700;color:var(--white);margin:0 0 0.15rem;font-size:0.95rem;">
+                    {{ user.full_name or user.username }}
+                </p>
+                <p style="font-size:0.75rem;color:var(--muted);margin:0 0 0.8rem;">@{{ user.username }}</p>
+                <div style="text-align:left;">
+                    <div class="stat-row">
+                        <span>User ID</span>
+                        <strong style="font-family:monospace;color:var(--muted);">#{{ user.user_id }}</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Registered</span>
+                        <strong>{{ user.registration_date.strftime('%d %b %Y') }}</strong>
+                    </div>
+                    <div class="stat-row">
+                        <span>Email verified</span>
+                        <strong style="color:{{ 'var(--green)' if user.email_verified else 'var(--pink)' }};">
+                            {{ 'Yes' if user.email_verified else 'No' }}
+                        </strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger zone -->
+        {% if user.user_id != current_user.user_id %}
+        <div class="danger-zone">
+            <div class="danger-zone-header">
+                <i class="fas fa-exclamation-triangle"></i> Danger Zone
+            </div>
+            <div class="danger-zone-body">
+                <p style="font-size:0.78rem;color:var(--muted);margin:0 0 0.8rem;">
+                    Permanently delete this user and all their data. This cannot be undone.
+                </p>
+                <button class="btn-delete" onclick="confirmDelete()">
+                    <i class="fas fa-trash"></i> Delete User
+                </button>
+            </div>
+        </div>
+
+        <!-- Delete form (hidden) -->
+        <form id="deleteForm" method="POST"
+              action="{{ url_for('admin.delete_user', user_id=user.user_id) }}"
+              style="display:none;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        </form>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Delete confirmation modal -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);
+     backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;
+                padding:1.6rem;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(232,107,138,0.15);
+                        border:1px solid rgba(232,107,138,0.3);display:flex;align-items:center;
+                        justify-content:center;color:var(--pink);font-size:1rem;flex-shrink:0;">
+                <i class="fas fa-trash"></i>
+            </div>
+            <div>
+                <p style="font-weight:700;color:var(--white);margin:0;font-size:0.95rem;">Delete User</p>
+                <p style="color:var(--muted);font-size:0.78rem;margin:0;">This cannot be undone</p>
+            </div>
+        </div>
+        <p style="font-size:0.85rem;color:var(--text);margin:0 0 1.2rem;">
+            Are you sure you want to delete
+            <strong style="color:var(--white);">@{{ user.username }}</strong>?
+            All borrowings and recommendations will also be removed.
+        </p>
+        <div style="display:flex;gap:0.6rem;justify-content:flex-end;">
+            <button type="button" onclick="document.getElementById('deleteModal').style.display='none'"
+                    style="padding:8px 18px;border-radius:16px;background:transparent;
+                           border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:0.85rem;">
+                Cancel
+            </button>
+            <button type="button" onclick="document.getElementById('deleteForm').submit()"
+                    style="padding:8px 18px;border-radius:16px;
+                           background:linear-gradient(135deg,#e86b8a,#c04060);
+                           border:none;color:white;cursor:pointer;font-size:0.85rem;
+                           font-weight:600;box-shadow:0 3px 10px rgba(232,107,138,0.3);">
+                <i class="fas fa-trash me-1"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePw() {
+    const f = document.getElementById('pwField');
+    const i = document.getElementById('pwIcon');
+    const show = f.type === 'password';
+    f.type = show ? 'text' : 'password';
+    i.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+}
+function confirmDelete() {
+    document.getElementById('deleteModal').style.display = 'flex';
+}
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) this.style.display = 'none';
+});
+</script>
+{% endblock %}

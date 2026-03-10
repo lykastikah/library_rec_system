@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify your SmartLibrary email</title>
+</head>
+<body style="margin:0;padding:0;background:#0d0f14;font-family:'Lato',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#0d0f14;padding:40px 20px;">
+  <tr>
+    <td align="center">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+
+        <!-- Logo -->
+        <tr>
+          <td align="center" style="padding-bottom:28px;">
+            <table cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" valign="middle"
+                    style="width:48px;height:48px;background:linear-gradient(135deg,#4f7cff,#00d4ff);
+                           border-radius:12px;font-size:24px;font-weight:900;color:white;
+                           padding-top:11px;text-align:center;">
+                  S
+                </td>
+              </tr>
+            </table>
+            <div style="color:#e8b84b;font-size:1.2rem;font-weight:700;margin-top:8px;">SmartLibrary</div>
+          </td>
+        </tr>
+
+        <!-- Card -->
+        <tr>
+          <td style="background:#161b26;border:1px solid #232840;border-radius:18px;padding:36px 40px;">
+            <h1 style="font-size:1.3rem;font-weight:700;color:#ffffff;margin:0 0 8px;font-family:Georgia,serif;">
+              Verify your email address
+            </h1>
+            <p style="font-size:0.9rem;color:#7a80a0;margin:0 0 24px;line-height:1.6;">
+              Hi {{ username }}, thanks for joining SmartLibrary! Click the button below to verify your email and activate your account.
+            </p>
+
+            <!-- CTA Button -->
+            <table width="100%" cellpadding="0" cellspacing="0">
+              <tr>
+                <td align="center" style="padding:8px 0 28px;">
+                  <a href="{{ verify_url }}"
+                     style="display:inline-block;padding:14px 36px;background:linear-gradient(135deg,#4f7cff,#2a55cc);color:white;text-decoration:none;border-radius:25px;font-weight:700;font-size:0.95rem;box-shadow:0 4px 15px rgba(79,124,255,0.4);">
+                    &#10003;&nbsp;&nbsp;Verify Email Address
+                  </a>
+                </td>
+              </tr>
+            </table>
+
+            <p style="font-size:0.8rem;color:#7a80a0;margin:0 0 6px;">
+              Or copy and paste this link into your browser:
+            </p>
+            <p style="font-size:0.78rem;color:#4f7cff;word-break:break-all;margin:0 0 24px;background:#1a1e2a;padding:10px 14px;border-radius:8px;">
+              {{ verify_url }}
+            </p>
+
+            <hr style="border:none;border-top:1px solid #232840;margin:0 0 20px;">
+
+            <p style="font-size:0.78rem;color:#7a80a0;margin:0;line-height:1.6;">
+              This link expires in <strong style="color:#e8eaf2;">24 hours</strong>. If you didn't create an account, you can safely ignore this email.
+            </p>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td align="center" style="padding-top:24px;">
+            <p style="font-size:0.75rem;color:#4a506a;margin:0;">
+              &copy; 2025 SmartLibrary &middot; Made with &#9825; for book lovers
+            </p>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

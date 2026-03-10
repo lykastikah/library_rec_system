@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   ADMIN DASHBOARD
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+/* ── Stat Cards ── */
+.stats-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 1rem; margin-bottom: 1.6rem;
+}
+@media(max-width:992px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+
+.stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover {
+    border-color: var(--border-glow);
+    box-shadow: 0 6px 22px rgba(79,124,255,0.12);
+}
+.stat-card-body {
+    padding: 1.2rem; display: flex; align-items: center; gap: 1rem;
+}
+.stat-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+}
+.stat-icon.blue   { background: rgba(79,124,255,0.15);  color: var(--blue); }
+.stat-icon.green  { background: rgba(78,203,138,0.15);  color: var(--green); }
+.stat-icon.gold   { background: rgba(232,184,75,0.15);  color: var(--gold); }
+.stat-icon.cyan   { background: rgba(0,212,255,0.12);   color: var(--cyan); }
+.stat-text p  { font-size: 0.72rem; color: var(--muted); margin: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-text h3 { font-size: 1.6rem; font-weight: 700; color: var(--white); margin: 0; line-height: 1.1; }
+.stat-card-footer {
+    padding: 0.55rem 1.2rem;
+    border-top: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+}
+.stat-card-footer a {
+    font-size: 0.75rem; color: var(--muted); text-decoration: none;
+    display: flex; align-items: center; gap: 0.35rem; transition: color 0.2s;
+}
+.stat-card-footer a:hover { color: var(--blue-light); }
+
+/* ── Quick Actions ── */
+.actions-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1rem 1.3rem;
+    display: flex; gap: 0.6rem; flex-wrap: wrap;
+    align-items: center; margin-bottom: 1.6rem;
+}
+.actions-bar-label {
+    font-size: 0.72rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    margin-right: 0.4rem; white-space: nowrap;
+}
+.btn-action {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 7px 16px; font-size: 0.82rem; font-weight: 600;
+    border-radius: 20px; text-decoration: none; border: 1px solid;
+    transition: all 0.2s; white-space: nowrap;
+}
+.btn-action.blue  { background: rgba(79,124,255,0.12);  border-color: rgba(79,124,255,0.3);  color: var(--blue-light); }
+.btn-action.green { background: rgba(78,203,138,0.1);   border-color: rgba(78,203,138,0.3);  color: var(--green); }
+.btn-action.gold  { background: rgba(232,184,75,0.1);   border-color: rgba(232,184,75,0.3);  color: var(--gold); }
+.btn-action.cyan  { background: rgba(0,212,255,0.08);   border-color: rgba(0,212,255,0.25);  color: var(--cyan); }
+.btn-action:hover { filter: brightness(1.2); transform: translateY(-1px); }
+
+/* ── Activity Cards ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+@media(max-width:768px){.two-col{grid-template-columns:1fr}}
+
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { font-size: 0.85rem; }
+.a-card-header a { font-size: 0.75rem; color: var(--blue-light); text-decoration: none; }
+.a-card-header a:hover { text-decoration: underline; }
+
+/* ── Activity list ── */
+.activity-list { padding: 0; }
+.activity-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1.2rem; border-bottom: 1px solid rgba(35,40,64,0.5);
+    gap: 0.75rem; transition: background 0.15s;
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-item:hover { background: rgba(79,124,255,0.04); }
+
+.activity-icon {
+    width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+}
+.activity-icon.borrow  { background: rgba(79,124,255,0.12);  color: var(--blue); }
+.activity-icon.return  { background: rgba(78,203,138,0.12);  color: var(--green); }
+.activity-icon.popular { background: rgba(232,107,138,0.12); color: var(--pink); }
+
+.activity-body { flex: 1; min-width: 0; }
+.activity-title {
+    font-size: 0.82rem; font-weight: 600; color: var(--white);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;
+}
+.activity-sub { font-size: 0.72rem; color: var(--muted); margin: 0; }
+
+.pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 9px; border-radius: 10px;
+    font-size: 0.68rem; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+}
+.pill-borrowed { background: rgba(232,184,75,0.15);  color: var(--gold); }
+.pill-returned { background: rgba(78,203,138,0.15);  color: var(--green); }
+.pill-blue     { background: rgba(79,124,255,0.15);  color: var(--blue-light); }
+
+/* ── Empty ── */
+.a-empty { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-user-shield me-2" style="color:var(--blue);font-size:1.1rem;"></i>Admin Dashboard</h1>
+        <p>System overview and management</p>
+    </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-body">
+            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+            <div class="stat-text">
+                <p>Total Users</p>
+                <h3>{{ stats.total_users }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-footer">
+            <a href="{{ url_for('admin.users') }}">
+                View all users <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-body">
+            <div class="stat-icon green"><i class="fas fa-book"></i></div>
+            <div class="stat-text">
+                <p>Total Books</p>
+                <h3>{{ stats.total_books }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-footer">
+            <a href="{{ url_for('admin.books') }}">
+                Manage books <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-body">
+            <div class="stat-icon gold"><i class="fas fa-book-reader"></i></div>
+            <div class="stat-text">
+                <p>Active Loans</p>
+                <h3>{{ stats.active_borrowings }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-footer">
+            <a href="{{ url_for('admin.borrowings') }}">
+                View borrowings <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-body">
+            <div class="stat-icon cyan"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-text">
+                <p>Available Books</p>
+                <h3>{{ stats.available_books }}</h3>
+            </div>
+        </div>
+        <div class="stat-card-footer">
+            <a href="{{ url_for('admin.analytics') }}">
+                View analytics <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="actions-bar">
+    <span class="actions-bar-label"><i class="fas fa-bolt me-1"></i>Quick Actions</span>
+    <a href="{{ url_for('admin.add_book') }}"    class="btn-action blue">
+        <i class="fas fa-plus"></i> Add Book
+    </a>
+    <a href="{{ url_for('admin.users') }}"       class="btn-action green">
+        <i class="fas fa-users"></i> Manage Users
+    </a>
+    <a href="{{ url_for('admin.borrowings') }}"  class="btn-action gold">
+        <i class="fas fa-list"></i> Borrowings
+    </a>
+    <a href="{{ url_for('admin.analytics') }}"   class="btn-action cyan">
+        <i class="fas fa-chart-bar"></i> Analytics
+    </a>
+</div>
+
+<!-- Recent Activity + Popular Books -->
+<div class="two-col">
+
+    <!-- Recent Borrowings -->
+    <div class="a-card">
+        <div class="a-card-header">
+            <h2><i class="fas fa-clock" style="color:var(--blue);"></i> Recent Borrowings</h2>
+            <a href="{{ url_for('admin.borrowings') }}">View all →</a>
+        </div>
+        <div class="activity-list">
+            {% if recent_borrowings %}
+                {% for b in recent_borrowings %}
+                <div class="activity-item">
+                    <div class="activity-icon {% if b.status == 'borrowed' %}borrow{% else %}return{% endif %}">
+                        <i class="fas fa-{% if b.status == 'borrowed' %}book-open{% else %}undo{% endif %}"></i>
+                    </div>
+                    <div class="activity-body">
+                        <p class="activity-title">
+                            {{ b.book.title[:38] }}{% if b.book.title|length > 38 %}…{% endif %}
+                        </p>
+                        <p class="activity-sub">
+                            <i class="fas fa-user" style="font-size:0.6rem;"></i>
+                            {{ b.user.username }}
+                        </p>
+                    </div>
+                    <span class="pill {% if b.status == 'borrowed' %}pill-borrowed{% else %}pill-returned{% endif %}">
+                        {{ b.status }}
+                    </span>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="a-empty">No recent borrowings.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Popular Books -->
+    <div class="a-card">
+        <div class="a-card-header">
+            <h2><i class="fas fa-fire" style="color:var(--pink);"></i> Popular Books</h2>
+            <a href="{{ url_for('admin.analytics') }}">Full analytics →</a>
+        </div>
+        <div class="activity-list">
+            {% if popular_books %}
+                {% for book, count in popular_books %}
+                <div class="activity-item">
+                    <div class="activity-icon popular">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="activity-body">
+                        <p class="activity-title">
+                            {{ book.title[:38] }}{% if book.title|length > 38 %}…{% endif %}
+                        </p>
+                        <p class="activity-sub">{{ book.author }}</p>
+                    </div>
+                    <span class="pill pill-blue">{{ count }} borrows</span>
+                </div>
+                {% endfor %}
+            {% else %}
+            <p class="a-empty">No borrowing data yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

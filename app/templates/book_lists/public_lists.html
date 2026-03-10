@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Public Book Lists{% endblock %}
+
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="fas fa-globe"></i> Public Book Lists</h1>
+        <p class="text-muted">Discover curated collections from other readers</p>
+    </div>
+</div>
+
+{% if lists %}
+<div class="row g-4">
+    {% for list in lists %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <a href="{{ url_for('book_lists.view_list', list_id=list.list_id) }}" class="text-decoration-none">
+                        {{ list.name }}
+                    </a>
+                </h5>
+                
+                {% if list.description %}
+                <p class="text-muted small">{{ list.description[:150] }}{% if list.description|length > 150 %}...{% endif %}</p>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted small">
+                        <i class="fas fa-user"></i> {{ list.user.username }}
+                    </span>
+                    <span class="text-muted small">
+                        <i class="fas fa-book"></i> {{ list.book_count }} books
+                    </span>
+                </div>
+                
+                <a href="{{ url_for('book_lists.view_list', list_id=list.list_id) }}" class="btn btn-primary w-100">
+                    <i class="fas fa-eye"></i> View List
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-globe fa-4x text-muted mb-3"></i>
+    <h3>No public lists yet</h3>
+    <p class="text-muted">Be the first to create a public book list!</p>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('book_lists.create_list') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Create Public List
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}All Borrowings — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   ADMIN BORROWINGS
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Filter tabs ── */
+.filter-bar {
+    display: flex; gap: 0.4rem; margin-bottom: 1.4rem; flex-wrap: wrap;
+}
+.filter-tab {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    padding: 6px 16px; font-size: 0.82rem; font-weight: 600;
+    border-radius: 20px; text-decoration: none; border: 1px solid var(--border);
+    color: var(--muted); background: transparent; transition: all 0.2s;
+}
+.filter-tab:hover { border-color: var(--blue); color: var(--blue-light); }
+.filter-tab.active-all      { background: rgba(79,124,255,0.15);  border-color: rgba(79,124,255,0.4);  color: var(--blue-light); }
+.filter-tab.active-borrowed { background: rgba(232,184,75,0.15);  border-color: rgba(232,184,75,0.4);  color: var(--gold); }
+.filter-tab.active-returned { background: rgba(78,203,138,0.15);  border-color: rgba(78,203,138,0.4);  color: var(--green); }
+.filter-tab.active-overdue  { background: rgba(232,107,138,0.15); border-color: rgba(232,107,138,0.4); color: var(--pink); }
+
+/* ── Table card ── */
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { color: var(--blue); font-size: 0.85rem; }
+.record-count { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Table ── */
+.b-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.b-table th {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+}
+.b-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text); vertical-align: middle;
+}
+.b-table tr:last-child td { border-bottom: none; }
+.b-table tr:hover td { background: rgba(79,124,255,0.04); }
+.b-table a { color: var(--blue-light); text-decoration: none; }
+.b-table a:hover { text-decoration: underline; }
+
+.id-chip {
+    font-size: 0.68rem; color: var(--muted); font-family: monospace;
+    background: var(--bg3); padding: 2px 7px; border-radius: 6px;
+}
+.book-title { font-weight: 600; color: var(--white); }
+.book-title small { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 400; margin-top: 1px; }
+
+.date-cell { white-space: nowrap; }
+.overdue-flag {
+    display: inline-block; font-size: 0.62rem; font-weight: 700;
+    background: var(--pink); color: white; padding: 1px 6px;
+    border-radius: 8px; margin-left: 4px; vertical-align: middle;
+}
+
+/* ── Status pills ── */
+.pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 10px; border-radius: 10px;
+    font-size: 0.68rem; font-weight: 700; text-transform: capitalize;
+}
+.pill-borrowed { background: rgba(232,184,75,0.15);  color: var(--gold); }
+.pill-returned { background: rgba(78,203,138,0.15);  color: var(--green); }
+.pill-overdue  { background: rgba(232,107,138,0.15); color: var(--pink); }
+
+/* ── Empty state ── */
+.b-empty {
+    text-align: center; padding: 3rem 1rem; color: var(--muted);
+}
+.b-empty i { font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 0.6rem; }
+.b-empty p { font-size: 0.85rem; margin: 0; }
+
+/* ── Pagination ── */
+.pager { display: flex; justify-content: center; gap: 4px; padding: 1rem; }
+.page-link {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 8px; padding: 6px 13px; font-size: 0.82rem;
+    text-decoration: none; transition: all 0.2s; display: inline-block;
+}
+.page-link:hover  { background: var(--blue-dim); border-color: var(--blue); color: var(--blue-light); }
+.page-link.active { background: var(--blue); border-color: var(--blue); color: white; pointer-events: none; }
+.page-link.disabled { opacity: 0.35; pointer-events: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-book-reader me-2" style="color:var(--blue);font-size:1.1rem;"></i>All Borrowings</h1>
+        <p>Track and manage all book loans</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Dashboard
+    </a>
+</div>
+
+<!-- Filter tabs -->
+<div class="filter-bar">
+    <a href="{{ url_for('admin.borrowings') }}"
+       class="filter-tab {% if not current_status %}active-all{% endif %}">
+        <i class="fas fa-list"></i> All
+    </a>
+    <a href="{{ url_for('admin.borrowings', status='borrowed') }}"
+       class="filter-tab {% if current_status == 'borrowed' %}active-borrowed{% endif %}">
+        <i class="fas fa-book-open"></i> Borrowed
+    </a>
+    <a href="{{ url_for('admin.borrowings', status='returned') }}"
+       class="filter-tab {% if current_status == 'returned' %}active-returned{% endif %}">
+        <i class="fas fa-check-circle"></i> Returned
+    </a>
+    <a href="{{ url_for('admin.borrowings', status='overdue') }}"
+       class="filter-tab {% if current_status == 'overdue' %}active-overdue{% endif %}">
+        <i class="fas fa-exclamation-circle"></i> Overdue
+    </a>
+</div>
+
+<!-- Table -->
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-table"></i> Borrowing Records</h2>
+        <span class="record-count">{{ borrowings.total }} records</span>
+    </div>
+
+    {% if borrowings.items %}
+    <table class="b-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Book</th>
+                <th>Borrowed</th>
+                <th>Due</th>
+                <th>Returned</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in borrowings.items %}
+            {% set is_overdue = b.status == 'borrowed' and b.due_date < today %}
+            <tr>
+                <td><span class="id-chip">#{{ b.borrowing_id }}</span></td>
+
+                <td>
+                    <a href="{{ url_for('admin.user_detail', user_id=b.user_id) }}">
+                        {{ b.user.username }}
+                    </a>
+                    {% if b.user.full_name %}
+                    <small style="color:var(--muted);font-size:0.68rem;display:block;">{{ b.user.full_name }}</small>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <span class="book-title">
+                        {{ b.book.title[:45] }}{% if b.book.title|length > 45 %}…{% endif %}
+                        <small>{{ b.book.author }}</small>
+                    </span>
+                </td>
+
+                <td class="date-cell">{{ b.borrow_date.strftime('%d %b %Y') }}</td>
+
+                <td class="date-cell">
+                    {{ b.due_date.strftime('%d %b %Y') }}
+                    {% if is_overdue %}
+                    <span class="overdue-flag">Overdue</span>
+                    {% endif %}
+                </td>
+
+                <td class="date-cell">
+                    {% if b.return_date %}
+                        {{ b.return_date.strftime('%d %b %Y') }}
+                    {% else %}
+                        <span style="color:var(--muted);">—</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if is_overdue %}
+                    <span class="pill pill-overdue"><i class="fas fa-exclamation-circle"></i> overdue</span>
+                    {% elif b.status == 'borrowed' %}
+                    <span class="pill pill-borrowed"><i class="fas fa-book-open"></i> borrowed</span>
+                    {% else %}
+                    <span class="pill pill-returned"><i class="fas fa-check"></i> returned</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <div class="b-empty">
+        <i class="fas fa-book-reader"></i>
+        <p>No borrowings found{% if current_status %} with status "{{ current_status }}"{% endif %}.</p>
+    </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if borrowings.pages > 1 %}
+    <div class="pager">
+        <a class="page-link {% if not borrowings.has_prev %}disabled{% endif %}"
+           href="?page={{ borrowings.prev_num }}&status={{ current_status }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+
+        {% for page_num in borrowings.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                <a class="page-link {% if page_num == borrowings.page %}active{% endif %}"
+                   href="?page={{ page_num }}&status={{ current_status }}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-link disabled">…</span>
+            {% endif %}
+        {% endfor %}
+
+        <a class="page-link {% if not borrowings.has_next %}disabled{% endif %}"
+           href="?page={{ borrowings.next_num }}&status={{ current_status }}">
+            <i class="fas fa-chevron-right"></i>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}My Book Lists — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   BOOK LISTS PAGE
+═══════════════════════════════════════ */
+
+.lists-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.6rem;
+}
+.lists-header h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--white);
+    margin: 0;
+}
+.lists-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-new-list {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 8px 18px; font-size: 0.85rem; font-weight: 600;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    border: none; color: white;
+    box-shadow: 0 4px 12px rgba(79,124,255,0.3);
+    text-decoration: none; transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-new-list:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(79,124,255,0.45);
+    color: white;
+}
+
+/* ── Lists Grid ── */
+.lists-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+}
+@media (max-width: 992px) { .lists-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 576px) { .lists-grid { grid-template-columns: 1fr; } }
+
+/* ── List Card ── */
+.list-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+.list-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.list-card:hover {
+    border-color: var(--border-glow);
+    box-shadow: 0 8px 28px rgba(79,124,255,0.12);
+    transform: translateY(-3px);
+}
+.list-card:hover::before { opacity: 1; }
+
+/* Card top row */
+.list-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.list-name {
+    font-family: 'Merriweather', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--white);
+    text-decoration: none;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.2s;
+}
+.list-name:hover { color: var(--blue-light); }
+
+.visibility-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.65rem; font-weight: 700; padding: 3px 9px;
+    border-radius: 10px; white-space: nowrap; flex-shrink: 0;
+}
+.visibility-badge.public  { background: rgba(78,203,138,0.15); color: var(--green); border: 1px solid rgba(78,203,138,0.25); }
+.visibility-badge.private { background: rgba(122,128,160,0.12); color: var(--muted); border: 1px solid var(--border); }
+
+/* Description */
+.list-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Meta row */
+.list-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+}
+.list-meta .book-count {
+    display: flex; align-items: center; gap: 0.35rem;
+}
+.list-meta .book-count i { color: var(--blue); }
+
+/* Action buttons */
+.list-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+.btn-view {
+    flex: 1; padding: 7px 12px; font-size: 0.78rem; font-weight: 600;
+    border-radius: 10px; text-align: center; text-decoration: none;
+    background: var(--blue-dim); border: 1px solid rgba(79,124,255,0.2);
+    color: var(--blue-light); transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 0.3rem;
+}
+.btn-view:hover { background: rgba(79,124,255,0.2); color: var(--blue-light); }
+
+.btn-delete {
+    padding: 7px 12px; font-size: 0.78rem; font-weight: 600;
+    border-radius: 10px; cursor: pointer; transition: all 0.2s;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); display: flex; align-items: center; gap: 0.3rem;
+}
+.btn-delete:hover { background: rgba(232,107,138,0.12); border-color: var(--pink); color: var(--pink); }
+
+/* ── Empty State ── */
+.lists-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3.5rem 1rem;
+    color: var(--muted);
+}
+.lists-empty-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(79,124,255,0.08); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; color: var(--blue); opacity: 0.6;
+    margin: 0 auto 1.2rem;
+}
+.lists-empty h3 { font-size: 1.05rem; color: var(--text); margin-bottom: 0.4rem; }
+.lists-empty p  { font-size: 0.85rem; max-width: 300px; margin: 0 auto 1.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="lists-header">
+    <div>
+        <h1><i class="fas fa-layer-group me-2" style="color:var(--blue);font-size:1.1rem;"></i>My Book Lists</h1>
+        <p>Organise your reading with custom lists</p>
+    </div>
+    <a href="{{ url_for('book_lists.create_list') }}" class="btn-new-list">
+        <i class="fas fa-plus"></i> New List
+    </a>
+</div>
+
+<div class="lists-grid">
+    {% if lists %}
+        {% for list in lists %}
+        <div class="list-card">
+            <div class="list-card-top">
+                <a href="{{ url_for('book_lists.view_list', list_id=list.list_id) }}" class="list-name">
+                    {{ list.name }}
+                </a>
+                {% if list.is_public %}
+                <span class="visibility-badge public"><i class="fas fa-globe"></i> Public</span>
+                {% else %}
+                <span class="visibility-badge private"><i class="fas fa-lock"></i> Private</span>
+                {% endif %}
+            </div>
+
+            {% if list.description %}
+            <p class="list-desc">{{ list.description }}</p>
+            {% endif %}
+
+            <div class="list-meta">
+                <span class="book-count">
+                    <i class="fas fa-book"></i>
+                    {{ list.book_count }} book{{ 's' if list.book_count != 1 else '' }}
+                </span>
+                <span>{{ list.created_date.strftime('%b %d, %Y') }}</span>
+            </div>
+
+            <div class="list-actions">
+                <a href="{{ url_for('book_lists.view_list', list_id=list.list_id) }}" class="btn-view">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                <form method="POST" action="{{ url_for('book_lists.delete_list', list_id=list.list_id) }}"
+                      style="display:contents;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-delete"
+                            onclick="return confirm('Delete \'{{ list.name }}\'? This cannot be undone.')">
+                        <i class="fas fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="lists-empty">
+            <div class="lists-empty-icon"><i class="fas fa-layer-group"></i></div>
+            <h3>No lists yet</h3>
+            <p>Create your first book list to organise your reading journey.</p>
+            <a href="{{ url_for('book_lists.create_list') }}" class="btn-new-list" style="display:inline-flex;">
+                <i class="fas fa-plus"></i> Create First List
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

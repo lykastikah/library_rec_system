@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Support Center — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   SUPPORT PAGE
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+/* ── Layout ── */
+.support-grid {
+    display: grid; grid-template-columns: 1fr 260px;
+    gap: 1.4rem; align-items: start;
+}
+@media(max-width:900px) { .support-grid { grid-template-columns: 1fr; } }
+
+/* ── Form card ── */
+.form-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.form-card-header {
+    padding: 0.85rem 1.3rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.88rem; font-weight: 700; color: var(--white);
+}
+.form-card-header i { color: var(--blue); }
+.form-card-body { padding: 1.4rem; }
+
+/* ── Field labels ── */
+.f-label {
+    display: block; font-size: 0.72rem; font-weight: 700;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 5px;
+}
+.f-group { margin-bottom: 1rem; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+@media(max-width:580px) { .field-row { grid-template-columns: 1fr; } }
+
+/* ── Form actions ── */
+.form-actions {
+    display: flex; gap: 0.6rem; padding-top: 0.5rem;
+    border-top: 1px solid var(--border); margin-top: 1.2rem;
+}
+.btn-submit {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 22px; font-size: 0.88rem; font-weight: 600; border-radius: 20px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    border: none; color: white; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(79,124,255,0.3);
+}
+.btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,124,255,0.45); }
+
+/* ── Success banner ── */
+.success-banner {
+    display: none; align-items: center; gap: 0.7rem;
+    background: rgba(78,203,138,0.1); border: 1px solid rgba(78,203,138,0.25);
+    border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.2rem;
+    font-size: 0.85rem; color: var(--green);
+}
+.success-banner.show { display: flex; }
+.success-banner i { font-size: 1.1rem; flex-shrink: 0; }
+
+/* ── Sidebar cards ── */
+.sidebar-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1rem;
+}
+.sidebar-card-header {
+    padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem; font-weight: 700; color: var(--white);
+    display: flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.sidebar-card-header i { color: var(--blue); }
+.sidebar-card-body { padding: 1.1rem; }
+
+/* ── Response times ── */
+.response-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.5rem 0; border-bottom: 1px solid rgba(35,40,64,0.5);
+    font-size: 0.82rem;
+}
+.response-row:last-child { border-bottom: none; }
+.response-row span { color: var(--muted); }
+.response-row strong { color: var(--white); }
+
+/* ── Quick help buttons ── */
+.btn-sidebar {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    width: 100%; padding: 9px 16px; border-radius: 20px; font-size: 0.85rem;
+    font-weight: 600; text-decoration: none; transition: all 0.2s; margin-bottom: 0.5rem;
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+}
+.btn-sidebar:hover { border-color: var(--blue); color: var(--blue-light); }
+.btn-sidebar:last-child { margin-bottom: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-life-ring me-2" style="color:var(--blue);font-size:1.1rem;"></i>Support Center</h1>
+        <p>We're here to help — send us a message and we'll get back to you</p>
+    </div>
+</div>
+
+<div class="support-grid">
+
+    <!-- ── Contact form ── -->
+    <div class="form-card">
+        <div class="form-card-header">
+            <i class="fas fa-envelope"></i> Contact Us
+        </div>
+        <div class="form-card-body">
+
+            <div class="success-banner" id="successBanner">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <strong>Message sent!</strong> Thank you — we'll respond within 24 hours.
+                </div>
+            </div>
+
+            <form id="supportForm" onsubmit="handleSubmit(event)">
+
+                <div class="field-row">
+                    <div>
+                        <label class="f-label">Name</label>
+                        <input type="text" class="form-control" required
+                               value="{{ current_user.full_name if current_user.is_authenticated else '' }}"
+                               placeholder="Your name">
+                    </div>
+                    <div>
+                        <label class="f-label">Email</label>
+                        <input type="email" class="form-control" required
+                               value="{{ current_user.email if current_user.is_authenticated else '' }}"
+                               placeholder="your@email.com">
+                    </div>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-label">Category</label>
+                    <select class="form-control" required>
+                        <option value="">Select a category…</option>
+                        <option>Technical Issue</option>
+                        <option>Book Request</option>
+                        <option>Account Question</option>
+                        <option>Recommendation Feedback</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="f-group">
+                    <label class="f-label">Message</label>
+                    <textarea class="form-control" rows="5" required
+                              placeholder="Tell us how we can help…"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <i class="fas fa-clock"></i> Response Times
+            </div>
+            <div class="sidebar-card-body">
+                <div class="response-row">
+                    <span>Technical issues</span>
+                    <strong>2–4 hours</strong>
+                </div>
+                <div class="response-row">
+                    <span>General questions</span>
+                    <strong>24 hours</strong>
+                </div>
+                <div class="response-row">
+                    <span>Book requests</span>
+                    <strong>48 hours</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <i class="fas fa-question-circle"></i> Quick Help
+            </div>
+            <div class="sidebar-card-body">
+                <a href="/faq" class="btn-sidebar">
+                    <i class="fas fa-book-open"></i> Read the FAQ
+                </a>
+                <a href="/catalog" class="btn-sidebar">
+                    <i class="fas fa-search"></i> Browse Books
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function handleSubmit(e) {
+    e.preventDefault();
+    const banner = document.getElementById('successBanner');
+    const form   = document.getElementById('supportForm');
+    banner.classList.add('show');
+    form.reset();
+    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+{% endblock %}

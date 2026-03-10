@@ -1,0 +1,606 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   ADMIN ANALYTICS
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s;
+    white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Summary stat pills ── */
+.summary-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 1rem; margin-bottom: 1.6rem;
+}
+@media(max-width:992px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.summary-grid{grid-template-columns:1fr}}
+
+.stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.1rem 1.2rem;
+    display: flex; align-items: center; gap: 1rem;
+}
+.stat-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+}
+.stat-icon.blue  { background: rgba(79,124,255,0.15);  color: var(--blue); }
+.stat-icon.cyan  { background: rgba(0,212,255,0.12);   color: var(--cyan); }
+.stat-icon.green { background: rgba(78,203,138,0.15);  color: var(--green); }
+.stat-icon.gold  { background: rgba(232,184,75,0.15);  color: var(--gold); }
+.stat-body h3 { font-size: 1.5rem; font-weight: 700; color: var(--white); margin: 0; line-height: 1; }
+.stat-body p  { font-size: 0.72rem; color: var(--muted); margin: 0 0 0.2rem; }
+.stat-body small { font-size: 0.68rem; }
+.stat-body small.up   { color: var(--green); }
+.stat-body small.info { color: var(--cyan); }
+.stat-body small.warn { color: var(--gold); }
+
+/* ── Section cards ── */
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1.4rem;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { color: var(--blue); font-size: 0.85rem; }
+.a-card-header a {
+    font-size: 0.75rem; color: var(--blue-light); text-decoration: none;
+}
+.a-card-body { padding: 1.2rem; }
+
+/* ── Two-col grid ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-bottom: 1.4rem; }
+@media(max-width:768px){.two-col{grid-template-columns:1fr}}
+
+/* ── Chart trend row ── */
+.trend-stats {
+    display: flex; gap: 2rem; margin-top: 1rem;
+    padding-top: 1rem; border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+.trend-stat h4 { font-size: 1.2rem; font-weight: 700; color: var(--white); margin: 0; }
+.trend-stat p  { font-size: 0.75rem; color: var(--muted); margin: 0; }
+
+/* ── Data tables ── */
+.a-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.a-table th {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0 0.75rem 0.6rem; border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+.a-table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text); vertical-align: middle;
+}
+.a-table tr:last-child td { border-bottom: none; }
+.a-table a { color: var(--blue-light); text-decoration: none; }
+.a-table a:hover { text-decoration: underline; }
+.rank-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bg3); border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+}
+.rank-num.top { background: rgba(232,184,75,0.15); border-color: var(--gold); color: var(--gold); }
+
+/* ── Badges ── */
+.pill {
+    display: inline-flex; align-items: center;
+    padding: 2px 9px; border-radius: 10px;
+    font-size: 0.68rem; font-weight: 600;
+}
+.pill-blue  { background: rgba(79,124,255,0.15);  color: var(--blue-light); }
+.pill-green { background: rgba(78,203,138,0.15);  color: var(--green); }
+.pill-gold  { background: rgba(232,184,75,0.15);  color: var(--gold); }
+.pill-pink  { background: rgba(232,107,138,0.15); color: var(--pink); }
+.pill-muted { background: var(--bg3); color: var(--muted); }
+.pill-cyan  { background: rgba(0,212,255,0.12);   color: var(--cyan); }
+
+/* ── Cold start warning ── */
+.cold-alert {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: rgba(232,184,75,0.08); border: 1px solid rgba(232,184,75,0.2);
+    border-radius: 10px; padding: 0.7rem 1rem;
+    font-size: 0.82rem; color: var(--gold); margin-bottom: 1rem;
+}
+.cold-alert i { flex-shrink: 0; }
+
+/* ── Top rated book cards ── */
+.rated-grid {
+    display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem;
+}
+@media(max-width:992px){.rated-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:576px){.rated-grid{grid-template-columns:repeat(2,1fr)}}
+
+.rated-card { display: block; text-decoration: none; color: var(--text); }
+.rated-card:hover { color: var(--text); }
+.rated-card:hover .rated-cover { box-shadow: 0 8px 22px rgba(79,124,255,0.22); transform: translateY(-3px); }
+.rated-cover {
+    position: relative; width: 100%; padding-bottom: 150%;
+    border-radius: 8px; overflow: hidden; background: var(--bg3);
+    margin-bottom: 0.5rem; box-shadow: 3px 3px 10px rgba(0,0,0,0.4);
+    transition: all 0.2s;
+}
+.rated-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rated-spine {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 9px 7px;
+}
+.rated-spine::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 5px; background: rgba(0,0,0,0.2); }
+.rated-spine-init {
+    width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.75rem; color: rgba(255,255,255,0.85);
+}
+.rated-spine-title {
+    font-family: 'Merriweather', serif; font-size: 0.58rem; font-weight: 700;
+    color: rgba(255,255,255,0.9); line-height: 1.3; word-break: break-word;
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+}
+.spine-c0{background:linear-gradient(160deg,#1b2d52,#0a1628);border-left:3px solid #4f7cff}
+.spine-c1{background:linear-gradient(160deg,#2d1b3d,#150d20);border-left:3px solid #b07aff}
+.spine-c2{background:linear-gradient(160deg,#1a2e20,#0b1810);border-left:3px solid #4ecb8a}
+.spine-c3{background:linear-gradient(160deg,#2e1a1a,#180a0a);border-left:3px solid #e86b8a}
+.spine-c4{background:linear-gradient(160deg,#2a2010,#160f00);border-left:3px solid #e8b84b}
+.spine-c5{background:linear-gradient(160deg,#0e2832,#061318);border-left:3px solid #00d4ff}
+
+.rated-score {
+    position: absolute; top: 6px; right: 10px;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    border-radius: 8px; padding: 2px 7px;
+    font-size: 0.68rem; font-weight: 700; color: var(--gold);
+}
+.rated-title { font-size: 0.76rem; font-weight: 600; margin: 0 0 0.15rem; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rated-author { font-size: 0.68rem; color: var(--muted); margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.star-sm { color: var(--gold); font-size: 0.65rem; }
+.star-sm .empty { color: var(--border); }
+
+/* ── View btn ── */
+.btn-view-sm {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 4px 12px; font-size: 0.75rem; border-radius: 10px;
+    background: var(--blue-dim); border: 1px solid rgba(79,124,255,0.2);
+    color: var(--blue-light); text-decoration: none; transition: all 0.2s;
+}
+.btn-view-sm:hover { background: rgba(79,124,255,0.2); color: var(--blue-light); }
+
+/* ── Empty ── */
+.a-empty { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-chart-line me-2" style="color:var(--blue);font-size:1.1rem;"></i>Advanced Analytics</h1>
+        <p>Comprehensive system insights and trends</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Dashboard
+    </a>
+</div>
+
+<!-- Summary Stats -->
+<div class="summary-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div class="stat-body">
+            <p>Total Users</p>
+            <h3>{{ summary.total_users }}</h3>
+            <small class="up"><i class="fas fa-arrow-up"></i> {{ summary.new_users_30d }} new this month</small>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon cyan"><i class="fas fa-book"></i></div>
+        <div class="stat-body">
+            <p>Books in Library</p>
+            <h3>{{ summary.total_books }}</h3>
+            <small class="warn">{{ summary.available_books }} available now</small>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-book-reader"></i></div>
+        <div class="stat-body">
+            <p>Total Borrows</p>
+            <h3>{{ summary.total_borrowings }}</h3>
+            <small class="info">{{ summary.active_borrowings }} currently active</small>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon gold"><i class="fas fa-star"></i></div>
+        <div class="stat-body">
+            <p>User Ratings</p>
+            <h3>{{ summary.total_ratings }}</h3>
+            <small class="info">{{ "%.1f"|format(summary.avg_rating) }} avg rating</small>
+        </div>
+    </div>
+</div>
+
+<!-- Borrowing Trends Chart -->
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-chart-line"></i> Borrowing Trends — Last 30 Days</h2>
+    </div>
+    <div class="a-card-body">
+        {% if borrowing_by_date %}
+        <canvas id="borrowingChart" height="70"></canvas>
+        <div class="trend-stats">
+            <div class="trend-stat">
+                <h4>{{ borrowing_stats.total_30d }}</h4>
+                <p>Total Borrows</p>
+            </div>
+            <div class="trend-stat">
+                <h4>{{ "%.1f"|format(borrowing_stats.avg_per_day) }}</h4>
+                <p>Avg Per Day</p>
+            </div>
+            <div class="trend-stat">
+                <h4>{{ borrowing_stats.peak_day }}</h4>
+                <p>Peak Day</p>
+            </div>
+        </div>
+        {% else %}
+        <p class="a-empty">No borrowing data available for the last 30 days.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Most Borrowed + Cold Start -->
+<div class="two-col">
+
+    <div class="a-card" style="margin-bottom:0;">
+        <div class="a-card-header">
+            <h2><i class="fas fa-fire" style="color:var(--pink);"></i> Most Borrowed (All Time)</h2>
+        </div>
+        <div class="a-card-body" style="padding:0;">
+            {% if most_borrowed %}
+            <table class="a-table">
+                <thead>
+                    <tr>
+                        <th style="width:32px;">#</th>
+                        <th>Book</th>
+                        <th>Borrows</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book, count, avg_rating in most_borrowed %}
+                    <tr>
+                        <td>
+                            <span class="rank-num {% if loop.index <= 3 %}top{% endif %}">{{ loop.index }}</span>
+                        </td>
+                        <td>
+                            <a href="/catalog/{{ book.book_id }}" target="_blank">
+                                {{ book.title[:35] }}{% if book.title|length > 35 %}…{% endif %}
+                            </a>
+                            <div style="font-size:0.68rem;color:var(--muted);">{{ book.author[:25] }}{% if book.author|length > 25 %}…{% endif %}</div>
+                        </td>
+                        <td><span class="pill pill-green">{{ count }}</span></td>
+                        <td>
+                            {% if avg_rating %}
+                            <span style="color:var(--gold);font-size:0.78rem;">{{ "%.1f"|format(avg_rating) }} ★</span>
+                            {% else %}
+                            <span style="color:var(--muted);font-size:0.75rem;">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="a-empty">No borrowing data yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="a-card" style="margin-bottom:0;">
+        <div class="a-card-header">
+            <h2><i class="fas fa-snowflake" style="color:var(--cyan);"></i> Cold Start Books</h2>
+            {% if cold_start_count %}
+            <a href="{{ url_for('admin.cold_start_books') }}">View all {{ cold_start_count }} →</a>
+            {% endif %}
+        </div>
+        <div class="a-card-body" style="padding-bottom:0;">
+            {% if cold_start_books %}
+            <div class="cold-alert">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span><strong>{{ cold_start_count }}</strong> books have never been borrowed.</span>
+            </div>
+            <table class="a-table">
+                <thead>
+                    <tr><th>Book</th><th>Author</th><th>Genre</th></tr>
+                </thead>
+                <tbody>
+                    {% for book in cold_start_books[:8] %}
+                    <tr>
+                        <td>
+                            <a href="/catalog/{{ book.book_id }}" target="_blank">
+                                {{ book.title[:32] }}{% if book.title|length > 32 %}…{% endif %}
+                            </a>
+                        </td>
+                        <td style="color:var(--muted);">{{ book.author[:20] }}{% if book.author|length > 20 %}…{% endif %}</td>
+                        <td>
+                            {% if book.genre %}
+                            <span class="pill pill-cyan">{{ book.genre }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align:center;padding:1.5rem;font-size:0.85rem;">
+                <i class="fas fa-check-circle" style="color:var(--green);font-size:1.5rem;display:block;margin-bottom:0.5rem;"></i>
+                All books have been borrowed at least once!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Active Users + Genre Distribution -->
+<div class="two-col">
+
+    <div class="a-card" style="margin-bottom:0;">
+        <div class="a-card-header">
+            <h2><i class="fas fa-users"></i> Most Active Users</h2>
+        </div>
+        <div class="a-card-body" style="padding:0;">
+            {% if active_users %}
+            <table class="a-table">
+                <thead>
+                    <tr>
+                        <th style="width:32px;">#</th>
+                        <th>User</th>
+                        <th>Borrows</th>
+                        <th>Ratings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user, borrow_count, rating_count in active_users %}
+                    <tr>
+                        <td>
+                            <span class="rank-num {% if loop.index <= 3 %}top{% endif %}">{{ loop.index }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin.user_detail', user_id=user.user_id) }}">
+                                {{ user.full_name }}
+                            </a>
+                        </td>
+                        <td><span class="pill pill-blue">{{ borrow_count }}</span></td>
+                        <td><span class="pill pill-gold">{{ rating_count }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="a-empty">No user activity data.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="a-card" style="margin-bottom:0;">
+        <div class="a-card-header">
+            <h2><i class="fas fa-tags" style="color:var(--gold);"></i> Genre Distribution</h2>
+        </div>
+        <div class="a-card-body">
+            {% if genre_stats %}
+            <canvas id="genreChart" height="220"></canvas>
+            {% else %}
+            <p class="a-empty">No genre data available.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<!-- Top Rated Books -->
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-star" style="color:var(--gold);"></i> Top Rated Books</h2>
+    </div>
+    <div class="a-card-body">
+        {% if top_rated %}
+        <div class="rated-grid">
+            {% for book, avg_rating, rating_count in top_rated %}
+            {% set ci = book.book_id % 6 %}
+            <a href="/catalog/{{ book.book_id }}" class="rated-card" target="_blank">
+                <div class="rated-cover">
+                    {% if book.cover_image_url %}
+                    <img src="{{ book.cover_image_url }}" alt="{{ book.title }}"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    {% endif %}
+                    <div class="rated-spine spine-c{{ ci }}"
+                         {% if book.cover_image_url %}style="display:none"{% endif %}>
+                        <div class="rated-spine-init">{{ book.title[0].upper() }}</div>
+                        <div class="rated-spine-title">{{ book.title }}</div>
+                    </div>
+                    <span class="rated-score">{{ "%.1f"|format(avg_rating) }} ★</span>
+                </div>
+                <p class="rated-title">{{ book.title }}</p>
+                <p class="rated-author">{{ book.author }}</p>
+                <div style="margin-top:3px;">
+                    {% for i in range(5) %}
+                        {% if i < avg_rating|round|int %}
+                        <i class="fas fa-star star-sm"></i>
+                        {% else %}
+                        <i class="far fa-star star-sm empty"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span style="font-size:0.65rem;color:var(--muted);"> ({{ rating_count }})</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="a-empty">No ratings data yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Least Borrowed -->
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-chart-line" style="color:var(--muted);"></i> Least Borrowed — Need Promotion</h2>
+    </div>
+    <div class="a-card-body" style="padding:0;">
+        {% if least_borrowed %}
+        <table class="a-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>Genre</th>
+                    <th>Borrows</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book, count in least_borrowed %}
+                <tr>
+                    <td>{{ book.title[:48] }}{% if book.title|length > 48 %}…{% endif %}</td>
+                    <td style="color:var(--muted);">{{ book.author[:28] }}{% if book.author|length > 28 %}…{% endif %}</td>
+                    <td>
+                        {% if book.genre %}
+                        <span class="pill pill-cyan">{{ book.genre }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="pill pill-muted">{{ count }}</span></td>
+                    <td>
+                        <a href="/catalog/{{ book.book_id }}" class="btn-view-sm" target="_blank">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="a-empty">No data available.</p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const darkGrid  = 'rgba(35,40,64,0.6)';
+const darkTick  = '#7a80a0';
+const chartFont = { family: 'Lato, sans-serif', size: 11 };
+
+// ── Borrowing Trends ──────────────────────────────────────────────────────────
+{% if borrowing_by_date %}
+new Chart(document.getElementById('borrowingChart'), {
+    type: 'line',
+    data: {
+        labels: {{ borrowing_by_date.keys()|list|tojson }},
+        datasets: [{
+            label: 'Borrowings',
+            data: {{ borrowing_by_date.values()|list|tojson }},
+            borderColor: '#4f7cff',
+            backgroundColor: 'rgba(79,124,255,0.08)',
+            pointBackgroundColor: '#4f7cff',
+            pointRadius: 3,
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: { labels: { color: darkTick, font: chartFont } }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, color: darkTick, font: chartFont },
+                grid: { color: darkGrid }
+            },
+            x: {
+                ticks: { color: darkTick, font: chartFont, maxRotation: 45 },
+                grid: { color: darkGrid }
+            }
+        }
+    }
+});
+{% endif %}
+
+// ── Genre Doughnut ────────────────────────────────────────────────────────────
+{% if genre_stats %}
+new Chart(document.getElementById('genreChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ genre_labels|tojson }},
+        datasets: [{
+            data: {{ genre_counts|tojson }},
+            backgroundColor: [
+                '#4f7cff','#00d4ff','#4ecb8a','#e86b8a',
+                '#e8b84b','#b07aff','#7ba4ff','#00a060',
+                '#c05070','#d89000'
+            ],
+            borderWidth: 0,
+            hoverOffset: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        cutout: '62%',
+        plugins: {
+            legend: {
+                position: 'right',
+                labels: {
+                    color: darkTick, font: chartFont,
+                    padding: 12, boxWidth: 12, boxHeight: 12
+                }
+            }
+        }
+    }
+});
+{% endif %}
+
+// ── Spine fallback ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.rated-cover img').forEach(img => {
+        if (img.complete && !img.naturalWidth) {
+            img.style.display = 'none';
+            const s = img.nextElementSibling;
+            if (s) s.style.display = 'flex';
+        }
+    });
+});
+</script>
+{% endblock %}

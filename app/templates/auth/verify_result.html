@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Email Verified — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+.verify-wrap {
+    min-height: calc(100vh - 200px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+}
+.verify-card {
+    width: 100%; max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2.4rem;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.result-icon {
+    width: 70px; height: 70px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.8rem;
+}
+.result-icon.success {
+    background: rgba(78,203,138,0.12);
+    border: 2px solid rgba(78,203,138,0.3);
+    color: var(--green);
+}
+.result-icon.error {
+    background: rgba(232,107,138,0.12);
+    border: 2px solid rgba(232,107,138,0.3);
+    color: var(--pink);
+}
+.verify-card h2 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.6rem;
+}
+.verify-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+.btn-go {
+    display: inline-block; margin-top: 1.4rem;
+    padding: 10px 28px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    border: none; border-radius: 20px;
+    color: white; font-weight: 600; font-size: 0.9rem;
+    text-decoration: none;
+    box-shadow: 0 4px 15px rgba(79,124,255,0.3);
+    transition: all 0.3s;
+}
+.btn-go:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(79,124,255,0.5);
+    color: white;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-wrap">
+    <div class="verify-card">
+        {% if verified %}
+        <div class="result-icon success"><i class="fas fa-check"></i></div>
+        <h2>Email verified!</h2>
+        <p>Your account is now active. Welcome to SmartLibrary — happy reading!</p>
+        <a href="{{ url_for('auth.login') }}" class="btn-go">
+            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+        </a>
+        {% else %}
+        <div class="result-icon error"><i class="fas fa-times"></i></div>
+        <h2>Link invalid or expired</h2>
+        <p>This verification link has expired or already been used. Request a new one below.</p>
+        <a href="{{ url_for('auth.resend_verification') }}" class="btn-go">
+            <i class="fas fa-redo me-2"></i>Resend Email
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

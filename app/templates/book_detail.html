@@ -1,0 +1,577 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   BOOK DETAIL PAGE
+═══════════════════════════════════════ */
+
+.back-link {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.82rem; color: var(--muted); text-decoration: none;
+    margin-bottom: 1.4rem; transition: color 0.2s;
+}
+.back-link:hover { color: var(--blue-light); }
+
+/* ── Main layout ── */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr 240px;
+    gap: 1.6rem;
+    align-items: start;
+}
+@media (max-width: 992px) { .detail-grid { grid-template-columns: 160px 1fr; } }
+@media (max-width: 576px) { .detail-grid { grid-template-columns: 1fr; } }
+
+/* ── Cover ── */
+.detail-cover-wrap {
+    width: 100%;
+    aspect-ratio: 2/3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--bg3);
+    box-shadow: 6px 6px 20px rgba(0,0,0,0.5);
+    position: relative;
+    flex-shrink: 0;
+}
+.detail-cover-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.detail-spine {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: space-between; padding: 14px 10px;
+}
+.detail-spine::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0;
+    width: 8px; background: rgba(0,0,0,0.2);
+}
+.detail-spine-init {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 1.1rem; color: rgba(255,255,255,0.85);
+}
+.detail-spine-title {
+    font-family: 'Merriweather', serif; font-size: 0.72rem; font-weight: 700;
+    color: rgba(255,255,255,0.9); line-height: 1.4; word-break: break-word;
+}
+.detail-spine-author {
+    font-size: 0.62rem; color: rgba(255,255,255,0.5); font-style: italic;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.spine-c0{background:linear-gradient(160deg,#1b2d52,#0a1628);border-left:5px solid #4f7cff}
+.spine-c1{background:linear-gradient(160deg,#2d1b3d,#150d20);border-left:5px solid #b07aff}
+.spine-c2{background:linear-gradient(160deg,#1a2e20,#0b1810);border-left:5px solid #4ecb8a}
+.spine-c3{background:linear-gradient(160deg,#2e1a1a,#180a0a);border-left:5px solid #e86b8a}
+.spine-c4{background:linear-gradient(160deg,#2a2010,#160f00);border-left:5px solid #e8b84b}
+.spine-c5{background:linear-gradient(160deg,#0e2832,#061318);border-left:5px solid #00d4ff}
+
+/* Star rating display */
+.star-display { color: var(--gold); font-size: 0.9rem; letter-spacing: 1px; }
+.star-display .empty { color: var(--border); }
+
+/* ── Book info ── */
+.detail-info h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.5rem; font-weight: 700; color: var(--white);
+    line-height: 1.3; margin-bottom: 0.4rem;
+}
+.detail-author {
+    font-size: 0.95rem; color: var(--muted); margin-bottom: 1rem;
+}
+.detail-author a { color: var(--blue-light); text-decoration: none; }
+
+.meta-row {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem;
+}
+.meta-chip {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 0.78rem; color: var(--text);
+}
+.meta-chip i { font-size: 0.72rem; color: var(--muted); }
+
+.avail-chip {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    border-radius: 20px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600;
+}
+.avail-chip.available { background: rgba(78,203,138,0.12); color: var(--green); border: 1px solid rgba(78,203,138,0.25); }
+.avail-chip.borrowed  { background: rgba(232,107,138,0.12); color: var(--pink);  border: 1px solid rgba(232,107,138,0.25); }
+
+.detail-desc {
+    font-size: 0.88rem; color: var(--muted); line-height: 1.7;
+    margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);
+}
+
+/* ── Action buttons ── */
+.action-buttons { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.btn-borrow {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 22px; font-size: 0.88rem; font-weight: 600;
+    border-radius: 20px; border: none; cursor: pointer; transition: all 0.2s;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    color: white; box-shadow: 0 4px 12px rgba(79,124,255,0.3);
+    text-decoration: none;
+}
+.btn-borrow:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,124,255,0.45); color: white; }
+.btn-borrow:disabled, .btn-borrow.disabled {
+    background: var(--bg3); color: var(--muted); box-shadow: none;
+    cursor: not-allowed; transform: none; border: 1px solid var(--border);
+}
+.btn-add-list {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 18px; font-size: 0.88rem; font-weight: 600;
+    border-radius: 20px; cursor: pointer; transition: all 0.2s;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text);
+}
+.btn-add-list:hover { border-color: var(--blue); color: var(--blue-light); background: var(--blue-dim); }
+
+/* ── Sidebar stats card ── */
+.stats-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.stats-card-header {
+    padding: 0.75rem 1.1rem;
+    background: linear-gradient(135deg, rgba(79,124,255,0.12), rgba(0,212,255,0.06));
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 0.4rem;
+}
+.stats-card-header i { color: var(--blue); }
+.stats-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.65rem 1.1rem; border-bottom: 1px solid rgba(35,40,64,0.5);
+    font-size: 0.82rem;
+}
+.stats-row:last-child { border-bottom: none; }
+.stats-row span { color: var(--muted); }
+.stats-row strong { color: var(--white); }
+
+/* ── Rating section ── */
+.rating-section {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-top: 1.6rem;
+}
+.rating-section-header {
+    padding: 0.75rem 1.2rem;
+    background: linear-gradient(135deg, rgba(232,184,75,0.15), rgba(232,184,75,0.05));
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem; font-weight: 700; color: var(--gold);
+    display: flex; align-items: center; gap: 0.4rem;
+}
+.rating-section-body { padding: 1.2rem; }
+
+/* Star input */
+.star-input { display: flex; flex-direction: row-reverse; gap: 4px; margin-bottom: 0.8rem; }
+.star-input input { display: none; }
+.star-input label {
+    font-size: 1.5rem; color: var(--border); cursor: pointer; transition: color 0.15s;
+}
+.star-input input:checked ~ label,
+.star-input label:hover,
+.star-input label:hover ~ label { color: var(--gold); }
+
+/* ── Similar books ── */
+.similar-section { margin-top: 1.8rem; }
+.similar-section h2 {
+    font-family: 'Merriweather', serif; font-size: 1rem; font-weight: 700;
+    color: var(--white); margin-bottom: 1rem;
+}
+.similar-grid {
+    display: grid;
+    grid-template-columns: repeat(6,1fr);
+    gap: 0.9rem;
+}
+@media(max-width:992px){.similar-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:576px){.similar-grid{grid-template-columns:repeat(3,1fr)}}
+
+.sim-card { display:block; text-decoration:none; color:var(--text); transition:transform 0.2s; }
+.sim-card:hover { transform:translateY(-3px); color:var(--text); }
+.sim-cover {
+    position:relative; width:100%; padding-bottom:150%; border-radius:6px;
+    overflow:hidden; background:var(--bg3); margin-bottom:0.4rem;
+    box-shadow:2px 2px 8px rgba(0,0,0,0.4);
+}
+.sim-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.sim-spine {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    justify-content:space-between; padding:7px 6px;
+}
+.sim-spine::after { content:''; position:absolute; top:0; right:0; bottom:0; width:4px; background:rgba(0,0,0,0.2); }
+.sim-spine-title {
+    font-family:'Merriweather',serif; font-size:0.55rem; font-weight:700;
+    color:rgba(255,255,255,0.9); line-height:1.3; word-break:break-word;
+    display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden;
+}
+.sim-spine-init {
+    width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,0.12);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:0.7rem; color:rgba(255,255,255,0.8);
+}
+.sim-title { font-size:0.7rem; font-weight:600; margin:0 0 0.15rem; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.sim-author { font-size:0.62rem; color:var(--muted); margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ── Modal (fully overridden for dark theme) ── */
+#addToListModal .modal-dialog { max-width: 420px; }
+#addToListModal .modal-content {
+    background: var(--card);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+}
+#addToListModal .modal-header {
+    background: linear-gradient(135deg, rgba(79,124,255,0.15), rgba(0,212,255,0.08));
+    border-bottom: 1px solid var(--border);
+    border-radius: 15px 15px 0 0;
+    padding: 1rem 1.3rem;
+}
+#addToListModal .modal-title { font-size: 0.95rem; font-weight: 700; color: var(--white); }
+#addToListModal .modal-body { padding: 1.3rem; }
+#addToListModal .modal-footer {
+    border-top: 1px solid var(--border);
+    padding: 0.9rem 1.3rem;
+    gap: 0.5rem;
+}
+#addToListModal .form-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+#addToListModal .no-lists {
+    text-align: center; padding: 1rem;
+    font-size: 0.85rem; color: var(--muted);
+}
+#addToListModal .no-lists i { font-size: 1.8rem; opacity: 0.4; display: block; margin-bottom: 0.5rem; }
+.btn-modal-cancel {
+    padding: 8px 18px; font-size: 0.85rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-modal-cancel:hover { border-color: var(--pink); color: var(--pink); }
+.btn-modal-submit {
+    padding: 8px 20px; font-size: 0.85rem; font-weight: 600; border-radius: 16px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    border: none; color: white; cursor: pointer; transition: all 0.2s;
+}
+.btn-modal-submit:hover { box-shadow: 0 4px 14px rgba(79,124,255,0.4); transform: translateY(-1px); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<a href="{{ url_for('main.catalog') }}" class="back-link">
+    <i class="fas fa-arrow-left"></i> Back to Catalog
+</a>
+
+{% set ci = (book.book_id) % 6 %}
+
+<div class="detail-grid">
+
+    <!-- ── Cover Column ── -->
+    <div>
+        <div class="detail-cover-wrap">
+            {% if book.cover_image_url %}
+            <img src="{{ book.cover_image_url }}" alt="{{ book.title }}"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            {% endif %}
+            <div class="detail-spine spine-c{{ ci }}"
+                 {% if book.cover_image_url %}style="display:none"{% endif %}>
+                <div class="detail-spine-init">{{ book.title[0].upper() }}</div>
+                <div class="detail-spine-title">{{ book.title }}</div>
+                <div class="detail-spine-author">{{ book.author or '' }}</div>
+            </div>
+        </div>
+
+        {% if average_rating %}
+        <div style="text-align:center;margin-top:0.8rem;">
+            <div class="star-display">
+                {% for i in range(5) %}
+                    {% if i < average_rating|int %}
+                    <i class="fas fa-star"></i>
+                    {% else %}
+                    <i class="far fa-star empty"></i>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:3px;">
+                {{ "%.1f"|format(average_rating) }} / 5 &nbsp;·&nbsp; {{ total_ratings }} {{ 'rating' if total_ratings == 1 else 'ratings' }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ── Info Column ── -->
+    <div class="detail-info">
+        <h1>{{ book.title }}</h1>
+        <p class="detail-author">by <strong>{{ book.author }}</strong></p>
+
+        <div class="meta-row">
+            {% if book.genre %}
+            <span class="meta-chip"><i class="fas fa-tag"></i> {{ book.genre }}</span>
+            {% endif %}
+            {% if book.publication_year %}
+            <span class="meta-chip"><i class="fas fa-calendar"></i> {{ book.publication_year }}</span>
+            {% endif %}
+            {% if book.isbn %}
+            <span class="meta-chip"><i class="fas fa-barcode"></i> {{ book.isbn }}</span>
+            {% endif %}
+            {% if book.publisher %}
+            <span class="meta-chip"><i class="fas fa-building"></i> {{ book.publisher }}</span>
+            {% endif %}
+            {% if book.is_available() %}
+            <span class="avail-chip available"><i class="fas fa-check-circle"></i> Available ({{ book.available_copies }}/{{ book.total_copies }})</span>
+            {% else %}
+            <span class="avail-chip borrowed"><i class="fas fa-times-circle"></i> All copies borrowed</span>
+            {% endif %}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            {% if current_user.is_authenticated %}
+                {% if book.is_available() %}
+                <form method="POST" action="{{ url_for('borrowing.borrow_book', book_id=book.book_id) }}" style="display:contents;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-borrow"
+                            onclick="this.disabled=true;this.form.submit();">
+                        <i class="fas fa-book-open"></i> Borrow Book
+                    </button>
+                </form>
+                {% else %}
+                <button class="btn-borrow disabled" disabled>
+                    <i class="fas fa-clock"></i> Unavailable
+                </button>
+                {% endif %}
+
+                <button class="btn-add-list" id="openListModal">
+                    <i class="fas fa-list-alt"></i> Add to List
+                </button>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn-borrow">
+                    <i class="fas fa-sign-in-alt"></i> Login to Borrow
+                </a>
+            {% endif %}
+        </div>
+
+        {% if book.description %}
+        <div class="detail-desc">{{ book.description }}</div>
+        {% endif %}
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div>
+        <div class="stats-card">
+            <div class="stats-card-header">
+                <i class="fas fa-chart-bar"></i> Book Statistics
+            </div>
+            <div class="stats-row">
+                <span>Total Borrows</span><strong>{{ borrow_count }}</strong>
+            </div>
+            <div class="stats-row">
+                <span>Currently Borrowed</span><strong>{{ currently_borrowed }}</strong>
+            </div>
+            <div class="stats-row">
+                <span>Total Ratings</span><strong>{{ total_ratings }}</strong>
+            </div>
+            {% if average_rating %}
+            <div class="stats-row">
+                <span>Avg Rating</span>
+                <strong style="color:var(--gold);">{{ "%.1f"|format(average_rating) }} ★</strong>
+            </div>
+            {% endif %}
+            <div class="stats-row">
+                <span>Copies</span>
+                <strong>{{ book.available_copies }}/{{ book.total_copies }}</strong>
+            </div>
+        </div>
+    </div>
+
+</div><!-- end detail-grid -->
+
+<!-- ── Rating Section ── -->
+{% if current_user.is_authenticated and user_has_borrowed %}
+<div class="rating-section">
+    <div class="rating-section-header">
+        <i class="fas fa-star"></i> Rate This Book
+    </div>
+    <div class="rating-section-body">
+        <form method="POST" action="{{ url_for('ratings.rate_book', book_id=book.book_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label" style="font-size:0.8rem;color:var(--muted);font-weight:600;">YOUR RATING</label>
+                <div class="star-input">
+                    {% for i in range(5, 0, -1) %}
+                    <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}"
+                           {% if user_rating and user_rating.rating == i %}checked{% endif %} required>
+                    <label for="star{{ i }}"><i class="fas fa-star"></i></label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" style="font-size:0.8rem;color:var(--muted);font-weight:600;">REVIEW (OPTIONAL)</label>
+                <textarea name="review" class="form-control" rows="3"
+                          placeholder="Share your thoughts...">{{ user_rating.review if user_rating }}</textarea>
+            </div>
+            <div style="display:flex;gap:0.6rem;">
+                <button type="submit" class="btn-modal-submit">
+                    <i class="fas fa-paper-plane me-1"></i> Submit Rating
+                </button>
+                {% if user_rating %}
+                <form method="POST" action="{{ url_for('ratings.delete_rating', rating_id=user_rating.rating_id) }}"
+                      onsubmit="return confirm('Delete your rating?');" style="display:contents;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-modal-cancel" style="border-color:var(--pink);color:var(--pink);">
+                        <i class="fas fa-trash me-1"></i> Delete
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- ── Similar Books ── -->
+{% if similar_books %}
+<div class="similar-section">
+    <h2>More in {{ book.genre }}</h2>
+    <div class="similar-grid">
+        {% for sb in similar_books %}
+        {% set sbc = sb.book_id % 6 %}
+        <a href="/catalog/{{ sb.book_id }}" class="sim-card">
+            <div class="sim-cover">
+                {% if sb.cover_image_url %}
+                <img src="{{ sb.cover_image_url }}" alt="{{ sb.title }}"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                {% endif %}
+                <div class="sim-spine spine-c{{ sbc }}"
+                     {% if sb.cover_image_url %}style="display:none"{% endif %}>
+                    <div class="sim-spine-init">{{ sb.title[0].upper() }}</div>
+                    <div class="sim-spine-title">{{ sb.title }}</div>
+                </div>
+            </div>
+            <p class="sim-title">{{ sb.title }}</p>
+            <p class="sim-author">{{ sb.author or '' }}</p>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ══════════════════════════════════════
+     ADD TO LIST MODAL
+     Fixed: vanilla JS init, no Bootstrap
+     data-bs-toggle dependency on button
+══════════════════════════════════════ -->
+{% if current_user.is_authenticated %}
+<div class="modal fade" id="addToListModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('book_lists.add_book_to_list', book_id=book.book_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-list-alt me-2"></i>Add to Book List</h5>
+                    <button type="button" class="btn-close" id="closeListModal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    {% if user_lists %}
+                    <div class="mb-3">
+                        <label class="form-label">Select List</label>
+                        <select name="list_id" class="form-select" required>
+                            <option value="">Choose a list…</option>
+                            {% for lst in user_lists %}
+                            <option value="{{ lst.list_id }}">{{ lst.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Note (optional)</label>
+                        <textarea name="note" class="form-control" rows="2"
+                                  placeholder="Why you want to read this…"></textarea>
+                    </div>
+                    {% else %}
+                    <div class="no-lists">
+                        <i class="fas fa-layer-group"></i>
+                        You don't have any lists yet.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-modal-cancel" id="closeListModal2">Cancel</button>
+                    {% if user_lists %}
+                    <button type="submit" class="btn-modal-submit">
+                        <i class="fas fa-plus me-1"></i> Add to List
+                    </button>
+                    {% else %}
+                    <a href="{{ url_for('book_lists.create_list') }}" class="btn-modal-submit">
+                        <i class="fas fa-plus me-1"></i> Create a List
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Cover spine fallback ──────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.detail-cover-wrap img, .sim-cover img').forEach(img => {
+        if (img.complete && !img.naturalWidth) {
+            img.style.display = 'none';
+            const spine = img.nextElementSibling;
+            if (spine) spine.style.display = 'flex';
+        }
+    });
+});
+
+// ── Add to List modal — vanilla JS, bypasses any Bootstrap init issues ────────
+(function () {
+    const openBtn    = document.getElementById('openListModal');
+    const modal      = document.getElementById('addToListModal');
+    if (!openBtn || !modal) return;
+
+    const closeBtn1  = document.getElementById('closeListModal');
+    const closeBtn2  = document.getElementById('closeListModal2');
+
+    function openModal() {
+        modal.style.display = 'flex';
+        modal.style.alignItems = 'center';
+        modal.style.justifyContent = 'center';
+        modal.style.position = 'fixed';
+        modal.style.inset = '0';
+        modal.style.zIndex = '9999';
+        modal.style.background = 'rgba(10,14,39,0.85)';
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+        modal.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+
+    openBtn.addEventListener('click', openModal);
+    if (closeBtn1) closeBtn1.addEventListener('click', closeModal);
+    if (closeBtn2) closeBtn2.addEventListener('click', closeModal);
+
+    // Close on backdrop click
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+    });
+})();
+</script>
+{% endblock %}

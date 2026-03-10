@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Borrowing History — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   BORROWING HISTORY
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Table card ── */
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { color: var(--cyan); font-size: 0.85rem; }
+.record-count { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Table ── */
+.b-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.b-table th {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+}
+.b-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text); vertical-align: middle;
+}
+.b-table tr:last-child td { border-bottom: none; }
+.b-table tr:hover td { background: rgba(79,124,255,0.04); }
+
+/* ── Book cell ── */
+.book-cell { display: flex; align-items: center; gap: 0.75rem; }
+.book-thumb {
+    width: 36px; height: 52px; border-radius: 4px; overflow: hidden;
+    flex-shrink: 0; position: relative; box-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+}
+.book-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-thumb-spine {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.9rem; color: rgba(255,255,255,0.8);
+}
+.spine-c0{background:linear-gradient(160deg,#1b2d52,#0a1628);border-left:2px solid #4f7cff}
+.spine-c1{background:linear-gradient(160deg,#2d1b3d,#150d20);border-left:2px solid #b07aff}
+.spine-c2{background:linear-gradient(160deg,#1a2e20,#0b1810);border-left:2px solid #4ecb8a}
+.spine-c3{background:linear-gradient(160deg,#2e1a1a,#180a0a);border-left:2px solid #e86b8a}
+.spine-c4{background:linear-gradient(160deg,#2a2010,#160f00);border-left:2px solid #e8b84b}
+.spine-c5{background:linear-gradient(160deg,#0e2832,#061318);border-left:2px solid #00d4ff}
+
+.book-info-title {
+    font-weight: 600; color: var(--white); line-height: 1.2;
+    text-decoration: none; transition: color 0.2s;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.book-info-title:hover { color: var(--blue-light); }
+.book-info-author { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+/* ── Date cells ── */
+.date-text { font-size: 0.8rem; color: var(--text); white-space: nowrap; }
+.date-muted { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+.date-overdue { font-size: 0.8rem; color: var(--pink); white-space: nowrap; }
+
+/* ── Status pills ── */
+.pill {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 3px 10px; border-radius: 10px; font-size: 0.7rem; font-weight: 700;
+    white-space: nowrap;
+}
+.pill-borrowed { background: rgba(232,184,75,0.15);  color: var(--gold);  border: 1px solid rgba(232,184,75,0.25); }
+.pill-returned { background: rgba(78,203,138,0.12);  color: var(--green); border: 1px solid rgba(78,203,138,0.25); }
+.pill-overdue  { background: rgba(232,107,138,0.12); color: var(--pink);  border: 1px solid rgba(232,107,138,0.25); }
+
+/* ── Empty state ── */
+.empty-state {
+    text-align: center; padding: 4rem 1rem;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+}
+.empty-state i { font-size: 2.5rem; opacity: 0.2; display: block; margin-bottom: 0.8rem; }
+.empty-state h3 { font-family: 'Merriweather', serif; font-size: 1.1rem; color: var(--white); margin-bottom: 0.4rem; }
+.empty-state p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
+.btn-browse {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 22px; font-size: 0.85rem; font-weight: 600; border-radius: 20px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    color: white; text-decoration: none; border: none;
+    box-shadow: 0 4px 12px rgba(79,124,255,0.3); transition: all 0.2s;
+}
+.btn-browse:hover { transform: translateY(-1px); color: white; box-shadow: 0 6px 18px rgba(79,124,255,0.45); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-history me-2" style="color:var(--blue);font-size:1.1rem;"></i>Borrowing History</h1>
+        <p>Your complete borrowing record</p>
+    </div>
+    <a href="/dashboard" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+{% if borrowings %}
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-history"></i> All Borrowings</h2>
+        <span class="record-count">{{ borrowings|length }} record{{ 's' if borrowings|length != 1 else '' }}</span>
+    </div>
+
+    <table class="b-table">
+        <thead>
+            <tr>
+                <th>Book</th>
+                <th>Borrowed</th>
+                <th>Due</th>
+                <th>Returned</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in borrowings %}
+            {% set ci = b.book.book_id % 6 %}
+            <tr>
+                <!-- Book -->
+                <td>
+                    <div class="book-cell">
+                        <div class="book-thumb">
+                            {% if b.book.cover_image_url %}
+                            <img src="{{ b.book.cover_image_url }}" alt="{{ b.book.title }}"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            {% endif %}
+                            <div class="book-thumb-spine spine-c{{ ci }}"
+                                 {% if b.book.cover_image_url %}style="display:none"{% endif %}>
+                                {{ b.book.title[0].upper() }}
+                            </div>
+                        </div>
+                        <div>
+                            <a href="/catalog/{{ b.book.book_id }}" class="book-info-title">
+                                {{ b.book.title[:50] }}{% if b.book.title|length > 50 %}…{% endif %}
+                            </a>
+                            <div class="book-info-author">{{ b.book.author }}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <!-- Borrowed date -->
+                <td><span class="date-text">{{ b.borrow_date.strftime('%d %b %Y') }}</span></td>
+
+                <!-- Due date -->
+                <td>
+                    {% if b.status == 'borrowed' and b.due_date < today %}
+                        <span class="date-overdue">{{ b.due_date.strftime('%d %b %Y') }}</span>
+                    {% else %}
+                        <span class="date-text">{{ b.due_date.strftime('%d %b %Y') }}</span>
+                    {% endif %}
+                </td>
+
+                <!-- Return date -->
+                <td>
+                    {% if b.return_date %}
+                        <span class="date-text">{{ b.return_date.strftime('%d %b %Y') }}</span>
+                    {% else %}
+                        <span class="date-muted">Not returned</span>
+                    {% endif %}
+                </td>
+
+                <!-- Status -->
+                <td>
+                    {% if b.status == 'borrowed' and b.due_date < today %}
+                        <span class="pill pill-overdue"><i class="fas fa-exclamation-circle"></i> Overdue</span>
+                    {% elif b.status == 'borrowed' %}
+                        <span class="pill pill-borrowed"><i class="fas fa-book-open"></i> Borrowed</span>
+                    {% elif b.status == 'returned' %}
+                        <span class="pill pill-returned"><i class="fas fa-check"></i> Returned</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-history"></i>
+    <h3>No borrowing history yet</h3>
+    <p>You haven't borrowed any books yet. Browse the catalog to get started!</p>
+    <a href="/catalog" class="btn-browse"><i class="fas fa-book"></i> Browse Books</a>
+</div>
+{% endif %}
+
+{% endblock %}

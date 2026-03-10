@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% block title %}Book Management — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   ADMIN BOOKS
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+    gap: 1rem; flex-wrap: wrap;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.header-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+.btn-add {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 18px; font-size: 0.82rem; font-weight: 600; border-radius: 16px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    border: none; color: white; text-decoration: none; transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(79,124,255,0.3);
+}
+.btn-add:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(79,124,255,0.45); color: white; }
+
+/* ── Search bar ── */
+.search-row {
+    display: flex; gap: 0.6rem; margin-bottom: 1.4rem;
+}
+.search-wrap { position: relative; flex: 1; max-width: 400px; }
+.search-wrap i {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 0.82rem; pointer-events: none;
+}
+.search-wrap input {
+    width: 100%; padding: 9px 12px 9px 34px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--white); font-size: 0.85rem; transition: border-color 0.2s;
+}
+.search-wrap input:focus { border-color: var(--blue); outline: none; }
+.search-wrap input::placeholder { color: var(--muted); }
+.btn-search {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 18px; font-size: 0.82rem; font-weight: 600; border-radius: 10px;
+    background: rgba(79,124,255,0.15); border: 1px solid rgba(79,124,255,0.3);
+    color: var(--blue-light); cursor: pointer; transition: all 0.2s;
+}
+.btn-search:hover { background: rgba(79,124,255,0.25); }
+
+{% if search %}
+.search-active-banner {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: rgba(79,124,255,0.08); border: 1px solid rgba(79,124,255,0.2);
+    border-radius: 10px; padding: 0.6rem 1rem; margin-bottom: 1rem;
+    font-size: 0.82rem; color: var(--blue-light);
+}
+.search-active-banner a { color: var(--muted); text-decoration: none; margin-left: auto; font-size: 0.78rem; }
+.search-active-banner a:hover { color: var(--pink); }
+{% endif %}
+
+/* ── Table card ── */
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { color: var(--blue); font-size: 0.85rem; }
+.record-count { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Table ── */
+.b-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.b-table th {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+}
+.b-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text); vertical-align: middle;
+}
+.b-table tr:last-child td { border-bottom: none; }
+.b-table tr:hover td { background: rgba(79,124,255,0.04); }
+
+.id-chip {
+    font-size: 0.68rem; color: var(--muted); font-family: monospace;
+    background: var(--bg3); padding: 2px 7px; border-radius: 6px;
+}
+.book-cell { display: flex; align-items: center; gap: 0.75rem; }
+.book-thumb {
+    width: 36px; height: 52px; border-radius: 4px; overflow: hidden;
+    flex-shrink: 0; position: relative; box-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+}
+.book-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-thumb-spine {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; font-weight: 900; font-size: 0.9rem;
+    color: rgba(255,255,255,0.8);
+}
+.spine-c0{background:linear-gradient(160deg,#1b2d52,#0a1628);border-left:2px solid #4f7cff}
+.spine-c1{background:linear-gradient(160deg,#2d1b3d,#150d20);border-left:2px solid #b07aff}
+.spine-c2{background:linear-gradient(160deg,#1a2e20,#0b1810);border-left:2px solid #4ecb8a}
+.spine-c3{background:linear-gradient(160deg,#2e1a1a,#180a0a);border-left:2px solid #e86b8a}
+.spine-c4{background:linear-gradient(160deg,#2a2010,#160f00);border-left:2px solid #e8b84b}
+.spine-c5{background:linear-gradient(160deg,#0e2832,#061318);border-left:2px solid #00d4ff}
+
+.book-info-title { font-weight: 600; color: var(--white); line-height: 1.2;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.book-info-author { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+/* ── Pills ── */
+.pill {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 10px;
+    font-size: 0.68rem; font-weight: 700;
+}
+.pill-genre    { background: rgba(0,212,255,0.1);  color: var(--cyan); }
+.pill-avail    { background: rgba(78,203,138,0.15); color: var(--green); }
+.pill-unavail  { background: rgba(232,107,138,0.15);color: var(--pink); }
+
+/* ── Copy counter ── */
+.copy-badge {
+    display: inline-flex; align-items: baseline; gap: 2px;
+    font-size: 0.82rem;
+}
+.copy-badge .num { font-weight: 700; color: var(--white); }
+.copy-badge .den { color: var(--muted); font-size: 0.72rem; }
+
+/* ── Action buttons ── */
+.action-btns { display: flex; gap: 0.35rem; }
+.btn-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; text-decoration: none; border: 1px solid;
+    transition: all 0.2s; cursor: pointer; background: transparent;
+}
+.btn-icon.view   { border-color: rgba(0,212,255,0.25);   color: var(--cyan); }
+.btn-icon.edit   { border-color: rgba(232,184,75,0.25);  color: var(--gold); }
+.btn-icon.delete { border-color: rgba(232,107,138,0.25); color: var(--pink); }
+.btn-icon.view:hover   { background: rgba(0,212,255,0.1);   color: var(--cyan); }
+.btn-icon.edit:hover   { background: rgba(232,184,75,0.1);  color: var(--gold); }
+.btn-icon.delete:hover { background: rgba(232,107,138,0.12); color: var(--pink); }
+
+/* ── Empty ── */
+.b-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+.b-empty i { font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 0.6rem; }
+.b-empty p { font-size: 0.85rem; margin: 0; }
+
+/* ── Pagination ── */
+.pager { display: flex; justify-content: center; gap: 4px; padding: 1rem; }
+.page-link {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 8px; padding: 6px 13px; font-size: 0.82rem;
+    text-decoration: none; transition: all 0.2s; display: inline-block;
+}
+.page-link:hover  { background: var(--blue-dim); border-color: var(--blue); color: var(--blue-light); }
+.page-link.active { background: var(--blue); border-color: var(--blue); color: white; pointer-events: none; }
+.page-link.disabled { opacity: 0.35; pointer-events: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-book me-2" style="color:var(--blue);font-size:1.1rem;"></i>Book Management</h1>
+        <p>{{ books.total }} books in the library</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Dashboard
+        </a>
+        <a href="{{ url_for('admin.add_book') }}" class="btn-add">
+            <i class="fas fa-plus"></i> Add Book
+        </a>
+    </div>
+</div>
+
+<!-- Search -->
+<form method="GET" class="search-row">
+    <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" name="search" placeholder="Search by title or author…"
+               value="{{ search }}">
+    </div>
+    <button type="submit" class="btn-search">
+        <i class="fas fa-search"></i> Search
+    </button>
+    {% if search %}
+    <a href="{{ url_for('admin.books') }}" class="btn-back" style="align-self:center;">
+        <i class="fas fa-times"></i> Clear
+    </a>
+    {% endif %}
+</form>
+
+{% if search %}
+<div class="search-active-banner">
+    <i class="fas fa-filter"></i>
+    Showing results for <strong>"{{ search }}"</strong> — {{ books.total }} book{{ 's' if books.total != 1 else '' }} found
+</div>
+{% endif %}
+
+<!-- Table -->
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-table"></i> All Books</h2>
+        <span class="record-count">{{ books.total }} total</span>
+    </div>
+
+    {% if books.items %}
+    <table class="b-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Book</th>
+                <th>Genre</th>
+                <th>Copies</th>
+                <th>Available</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books.items %}
+            {% set ci = book.book_id % 6 %}
+            <tr>
+                <td><span class="id-chip">#{{ book.book_id }}</span></td>
+
+                <td>
+                    <div class="book-cell">
+                        <div class="book-thumb">
+                            {% if book.cover_image_url %}
+                            <img src="{{ book.cover_image_url }}" alt="{{ book.title }}"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            {% endif %}
+                            <div class="book-thumb-spine spine-c{{ ci }}"
+                                 {% if book.cover_image_url %}style="display:none"{% endif %}>
+                                {{ book.title[0].upper() }}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="book-info-title">
+                                {{ book.title[:55] }}{% if book.title|length > 55 %}…{% endif %}
+                            </div>
+                            <div class="book-info-author">{{ book.author }}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <td>
+                    {% if book.genre %}
+                    <span class="pill pill-genre">{{ book.genre }}</span>
+                    {% else %}
+                    <span style="color:var(--muted);font-size:0.75rem;">—</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <span class="copy-badge">
+                        <span class="num">{{ book.total_copies }}</span>
+                        <span class="den">total</span>
+                    </span>
+                </td>
+
+                <td>
+                    {% if book.available_copies > 0 %}
+                    <span class="pill pill-avail">{{ book.available_copies }} free</span>
+                    {% else %}
+                    <span class="pill pill-unavail">All out</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <div class="action-btns">
+                        <a href="/catalog/{{ book.book_id }}" class="btn-icon view"
+                           target="_blank" title="View">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.edit_book', book_id=book.book_id) }}"
+                           class="btn-icon edit" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form method="POST"
+                              action="{{ url_for('admin.delete_book', book_id=book.book_id) }}"
+                              style="display:inline;"
+                              onsubmit="return confirm('Delete \'{{ book.title[:40] }}\'? This cannot be undone.')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn-icon delete" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <div class="b-empty">
+        <i class="fas fa-book"></i>
+        <p>{% if search %}No books match "{{ search }}".{% else %}No books in the library yet.{% endif %}</p>
+    </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if books.pages > 1 %}
+    <div class="pager">
+        <a class="page-link {% if not books.has_prev %}disabled{% endif %}"
+           href="?page={{ books.prev_num }}&search={{ search }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+
+        {% for page_num in books.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                <a class="page-link {% if page_num == books.page %}active{% endif %}"
+                   href="?page={{ page_num }}&search={{ search }}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-link disabled">…</span>
+            {% endif %}
+        {% endfor %}
+
+        <a class="page-link {% if not books.has_next %}disabled{% endif %}"
+           href="?page={{ books.next_num }}&search={{ search }}">
+            <i class="fas fa-chevron-right"></i>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Spine fallback for cached broken images
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.book-thumb img').forEach(img => {
+        if (img.complete && !img.naturalWidth) {
+            img.style.display = 'none';
+            const spine = img.nextElementSibling;
+            if (spine) spine.style.display = 'flex';
+        }
+    });
+});
+</script>
+{% endblock %}

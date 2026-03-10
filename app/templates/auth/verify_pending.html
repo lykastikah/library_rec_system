@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Verify Your Email — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+.verify-wrap {
+    min-height: calc(100vh - 200px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+}
+.verify-card {
+    width: 100%; max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2.4rem;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.verify-icon {
+    width: 70px; height: 70px;
+    background: linear-gradient(135deg, rgba(79,124,255,0.15), rgba(0,212,255,0.1));
+    border: 2px solid rgba(79,124,255,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.8rem;
+    color: var(--blue);
+    animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79,124,255,0.3); }
+    50%       { box-shadow: 0 0 0 12px rgba(79,124,255,0); }
+}
+.verify-card h2 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--white); margin-bottom: 0.6rem;
+}
+.verify-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+.verify-card .email-highlight {
+    color: var(--blue-light); font-weight: 600;
+}
+.divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+.resend-form { margin-top: 1rem; }
+.btn-resend {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 20px;
+    padding: 8px 22px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-resend:hover { border-color: var(--blue); color: var(--blue-light); }
+.help-text { font-size: 0.78rem; color: var(--muted); margin-top: 1rem; }
+.help-text a { color: var(--blue-light); text-decoration: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-wrap">
+    <div class="verify-card">
+        <div class="verify-icon"><i class="fas fa-envelope"></i></div>
+
+        <h2>Check your inbox</h2>
+        <p>
+            We've sent a verification link to<br>
+            <span class="email-highlight">{{ email }}</span>
+        </p>
+        <p>Click the link in the email to activate your account. It expires in <strong style="color:var(--text);">24 hours</strong>.</p>
+
+        <div class="divider"></div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} py-2 px-3 mb-3"
+                     style="font-size:0.85rem;border-radius:10px;">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <p style="font-size:0.82rem;color:var(--muted);">Didn't receive it? Check your spam folder, or:</p>
+
+        <form method="POST" action="{{ url_for('auth.resend_verification') }}" class="resend-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="email" value="{{ email }}">
+            <button type="submit" class="btn-resend">
+                <i class="fas fa-redo me-1"></i> Resend verification email
+            </button>
+        </form>
+
+        <p class="help-text">
+            Wrong email? <a href="{{ url_for('auth.register') }}">Register again</a> ·
+            Already verified? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

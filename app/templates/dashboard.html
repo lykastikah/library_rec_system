@@ -1,0 +1,676 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ current_user.full_name or current_user.username }}{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════ */
+
+/* ── Header ── */
+.dash-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.6rem;
+}
+.dash-header h1 {
+    font-family: 'Merriweather', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--white);
+    margin: 0;
+}
+.dash-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+/* ── Two-column layout ── */
+.dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 1.4rem;
+    align-items: start;
+}
+@media (max-width: 992px) { .dash-grid { grid-template-columns: 1fr; } }
+
+/* ── Stat Pills ── */
+.stat-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.4rem;
+    flex-wrap: wrap;
+}
+.stat-pill {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+.stat-pill-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+}
+.stat-pill-icon.blue  { background: rgba(79,124,255,0.15); color: var(--blue); }
+.stat-pill-icon.green { background: rgba(78,203,138,0.15); color: var(--green); }
+.stat-pill-icon.gold  { background: rgba(232,184,75,0.15);  color: var(--gold); }
+.stat-pill h3 { font-size: 1.4rem; font-weight: 700; color: var(--white); margin: 0; line-height: 1; }
+.stat-pill p  { font-size: 0.75rem; color: var(--muted); margin: 0; }
+
+/* ── Section card ── */
+.dash-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1.4rem;
+}
+.dash-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.12), rgba(0,212,255,0.06));
+}
+.dash-card-header h2 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--white);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.dash-card-header h2 i { color: var(--blue); font-size: 0.85rem; }
+.dash-card-header a {
+    font-size: 0.78rem;
+    color: var(--blue-light);
+    text-decoration: none;
+}
+.dash-card-header a:hover { text-decoration: underline; }
+.dash-card-body { padding: 1.1rem 1.2rem; }
+
+/* ── Borrowings table ── */
+.borrow-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.borrow-table th {
+    font-size: 0.72rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0 0.75rem 0.6rem; border-bottom: 1px solid var(--border);
+}
+.borrow-table td {
+    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text);
+    vertical-align: middle;
+}
+.borrow-table tr:last-child td { border-bottom: none; }
+.borrow-table a { color: var(--blue-light); text-decoration: none; }
+.borrow-table a:hover { text-decoration: underline; }
+.overdue-badge {
+    display: inline-block; font-size: 0.65rem; font-weight: 700;
+    background: var(--pink); color: white; padding: 1px 7px;
+    border-radius: 8px; margin-left: 4px;
+}
+.btn-return {
+    font-size: 0.75rem; padding: 4px 12px; border-radius: 12px;
+    background: transparent; border: 1px solid var(--green);
+    color: var(--green); cursor: pointer; transition: all 0.2s;
+}
+.btn-return:hover { background: var(--green); color: #0d0f14; }
+
+/* ── Empty state ── */
+.dash-empty {
+    text-align: center; padding: 2rem 1rem; color: var(--muted);
+}
+.dash-empty i { font-size: 2rem; opacity: 0.35; display: block; margin-bottom: 0.6rem; }
+.dash-empty p { font-size: 0.85rem; margin: 0 0 0.8rem; }
+.dash-empty .btn { font-size: 0.82rem; padding: 7px 18px; border-radius: 16px; }
+
+/* ── Mini rec book cards ── */
+.mini-books {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+}
+@media (max-width: 768px) { .mini-books { grid-template-columns: repeat(3,1fr); } }
+
+.mini-book { display: block; text-decoration: none; color: var(--text); }
+.mini-book:hover { color: var(--text); }
+.mini-book:hover .mini-cover { box-shadow: 0 6px 18px rgba(79,124,255,0.25); transform: translateY(-3px); }
+.mini-cover {
+    position: relative; width: 100%; padding-bottom: 150%;
+    border-radius: 6px; overflow: hidden; background: var(--bg3);
+    margin-bottom: 0.4rem;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.4);
+    transition: all 0.2s;
+}
+.mini-cover img { position: absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.mini-spine {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 7px 6px;
+}
+.mini-spine::after {
+    content:''; position:absolute; top:0; right:0; bottom:0;
+    width:5px; background:rgba(0,0,0,0.2);
+}
+.mini-spine-title {
+    font-family:'Merriweather',serif; font-size:0.55rem; font-weight:700;
+    color:rgba(255,255,255,0.9); line-height:1.3; word-break:break-word;
+    display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden;
+}
+.mini-spine-init {
+    width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,0.12);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:0.7rem; color:rgba(255,255,255,0.8);
+}
+.spine-c0{background:linear-gradient(160deg,#1b2d52,#0a1628);border-left:3px solid #4f7cff}
+.spine-c1{background:linear-gradient(160deg,#2d1b3d,#150d20);border-left:3px solid #b07aff}
+.spine-c2{background:linear-gradient(160deg,#1a2e20,#0b1810);border-left:3px solid #4ecb8a}
+.spine-c3{background:linear-gradient(160deg,#2e1a1a,#180a0a);border-left:3px solid #e86b8a}
+.spine-c4{background:linear-gradient(160deg,#2a2010,#160f00);border-left:3px solid #e8b84b}
+.spine-c5{background:linear-gradient(160deg,#0e2832,#061318);border-left:3px solid #00d4ff}
+.mini-title {
+    font-size:0.7rem; font-weight:600; margin:0 0 0.15rem; line-height:1.2;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.mini-author { font-size:0.62rem; color:var(--muted); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* ═══════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════ */
+
+/* ── Book of the Day ── */
+.botd {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1.4rem;
+}
+.botd-header {
+    padding: 0.85rem 1.1rem;
+    background: linear-gradient(135deg, rgba(232,184,75,0.15), rgba(245,208,122,0.06));
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.botd-header h2 {
+    font-size: 0.85rem; font-weight: 700; color: var(--gold); margin: 0;
+}
+.botd-header i { color: var(--gold); font-size: 0.85rem; }
+.botd-body { padding: 1.1rem; }
+.botd-cover {
+    width: 80px; height: 120px; border-radius: 6px; overflow: hidden;
+    background: var(--bg3); flex-shrink: 0;
+    box-shadow: 3px 3px 10px rgba(0,0,0,0.4);
+    position: relative;
+}
+.botd-cover img { width:100%; height:100%; object-fit:cover; }
+.botd-spine {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    justify-content:space-between; padding:8px 7px;
+}
+.botd-spine::after {
+    content:''; position:absolute; top:0; right:0; bottom:0;
+    width:5px; background:rgba(0,0,0,0.2);
+}
+.botd-info { flex:1; min-width:0; }
+.botd-title {
+    font-size:0.85rem; font-weight:700; color:var(--white);
+    line-height:1.3; margin:0 0 0.3rem;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+}
+.botd-author { font-size:0.75rem; color:var(--muted); margin:0 0 0.5rem; }
+.botd-genre { font-size:0.68rem; }
+.botd-quote {
+    font-size:0.75rem; font-style:italic; color:var(--muted);
+    border-left:2px solid var(--gold); padding-left:0.7rem;
+    margin:0.9rem 0; line-height:1.5;
+}
+.btn-botd {
+    display:block; text-align:center; width:100%;
+    padding:7px; font-size:0.8rem; font-weight:600;
+    border-radius:10px; text-decoration:none;
+    background:linear-gradient(135deg,rgba(232,184,75,0.2),rgba(232,184,75,0.08));
+    border:1px solid rgba(232,184,75,0.3);
+    color:var(--gold); transition:all 0.2s; margin-top:0.8rem;
+}
+.btn-botd:hover { background:rgba(232,184,75,0.25); color:var(--gold-light); }
+
+/* ── Reading Challenge ── */
+.challenge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 1.4rem;
+}
+.challenge-header {
+    padding: 0.85rem 1.1rem;
+    background: linear-gradient(135deg, rgba(78,203,138,0.12), rgba(0,160,96,0.06));
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+}
+.challenge-header h2 {
+    font-size: 0.85rem; font-weight: 700; color: var(--green); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.challenge-header h2 i { font-size: 0.85rem; }
+.challenge-body { padding: 1.1rem; }
+
+/* Donut chart */
+.donut-wrap {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;
+}
+.donut {
+    width: 80px; height: 80px; flex-shrink: 0;
+    position: relative;
+}
+.donut svg { transform: rotate(-90deg); }
+.donut-bg   { fill: none; stroke: var(--bg3); stroke-width: 8; }
+.donut-fill { fill: none; stroke: var(--green); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+.donut-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.donut-pct  { font-size: 1rem; font-weight: 700; color: var(--white); line-height: 1; }
+.donut-sub  { font-size: 0.55rem; color: var(--muted); }
+.challenge-nums h3 { font-size: 1.3rem; font-weight: 700; color: var(--white); margin: 0; line-height: 1; }
+.challenge-nums p  { font-size: 0.75rem; color: var(--muted); margin: 0 0 0.3rem; }
+.challenge-nums .remaining { font-size: 0.72rem; color: var(--green); font-weight: 600; }
+
+/* Progress bar */
+.prog-bar-wrap { margin-bottom: 0.8rem; }
+.prog-bar-label {
+    display:flex; justify-content:space-between;
+    font-size:0.72rem; color:var(--muted); margin-bottom:4px;
+}
+.prog-bar {
+    height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden;
+}
+.prog-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    transition: width 1s ease;
+}
+
+/* Goal editor */
+.goal-edit { display:flex; gap:0.5rem; margin-top:0.7rem; }
+.goal-edit input {
+    flex:1; background:var(--bg3); border:1px solid var(--border);
+    border-radius:8px; padding:5px 10px; font-size:0.8rem; color:var(--white);
+    min-width:0;
+}
+.goal-edit input:focus { border-color:var(--green); outline:none; }
+.goal-edit button {
+    padding:5px 14px; font-size:0.78rem; border-radius:8px;
+    background:var(--green); border:none; color:#0d0f14; font-weight:700;
+    cursor:pointer; transition:all 0.2s; white-space:nowrap;
+}
+.goal-edit button:hover { background:var(--cyan); }
+
+/* Milestone badges */
+.milestones { display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.8rem; }
+.milestone {
+    font-size:0.65rem; padding:3px 9px; border-radius:10px;
+    border:1px solid var(--border); color:var(--muted);
+    transition: all 0.3s;
+}
+.milestone.earned {
+    background:rgba(78,203,138,0.15); border-color:var(--green);
+    color:var(--green); font-weight:600;
+}
+
+/* ── Genres widget ── */
+.genre-chips-dash {
+    display:flex; flex-wrap:wrap; gap:0.4rem; padding:1rem 1.1rem;
+}
+.genre-chip-dash {
+    display:inline-flex; align-items:center; gap:0.4rem;
+    padding:5px 12px; background:var(--bg3); border:1px solid var(--border);
+    border-radius:16px; font-size:0.78rem; color:var(--text);
+    text-decoration:none; transition:all 0.2s;
+}
+.genre-chip-dash:hover { border-color:var(--blue); color:var(--blue-light); background:var(--blue-dim); }
+.genre-chip-dash .cnt { font-size:0.65rem; color:var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="dash-header">
+    <div>
+        <h1>
+            {% set hour = today.strftime('%H')|int if today else 12 %}
+            {% if hour < 12 %}Good morning{% elif hour < 17 %}Good afternoon{% else %}Good evening{% endif %},
+            {{ current_user.full_name.split()[0] if current_user.full_name else current_user.username }}
+        </h1>
+        <p>Here's your reading overview for today</p>
+    </div>
+    <a href="/catalog" class="btn btn-primary" style="font-size:0.82rem;padding:7px 18px;border-radius:16px;">
+        <i class="fas fa-search me-1"></i>Browse Books
+    </a>
+</div>
+
+<!-- Stat Pills -->
+<div class="stat-row">
+    <div class="stat-pill">
+        <div class="stat-pill-icon blue"><i class="fas fa-book-open"></i></div>
+        <div>
+            <h3>{{ stats.current_borrowings if stats else 0 }}</h3>
+            <p>Currently Borrowed</p>
+        </div>
+    </div>
+    <div class="stat-pill">
+        <div class="stat-pill-icon green"><i class="fas fa-check-circle"></i></div>
+        <div>
+            <h3>{{ stats.total_borrowings if stats else 0 }}</h3>
+            <p>Books Read Total</p>
+        </div>
+    </div>
+    <div class="stat-pill">
+        <div class="stat-pill-icon gold"><i class="fas fa-magic"></i></div>
+        <div>
+            <h3>{{ stats.recommendations if stats else 0 }}</h3>
+            <p>Recommendations</p>
+        </div>
+    </div>
+</div>
+
+<!-- Two-column dashboard -->
+<div class="dash-grid">
+
+    <!-- ══ LEFT COLUMN ══ -->
+    <div>
+
+        <!-- Currently Borrowed -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2><i class="fas fa-book-reader"></i> Currently Borrowed</h2>
+                <a href="/borrowing/history">History →</a>
+            </div>
+            <div class="dash-card-body" style="padding:0;">
+                {% if current_borrowings %}
+                <table class="borrow-table">
+                    <thead>
+                        <tr>
+                            <th>Book</th>
+                            <th>Author</th>
+                            <th>Due Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for b in current_borrowings %}
+                    <tr>
+                        <td>
+                            {% if b.book_info %}
+                            <a href="/catalog/{{ b.book_info.book_id }}">{{ b.book_info.title }}</a>
+                            {% else %}<span style="color:var(--muted);">Unavailable</span>{% endif %}
+                        </td>
+                        <td style="color:var(--muted);">{{ b.book_info.author if b.book_info else '—' }}</td>
+                        <td>
+                            {{ b.due_date.strftime('%d %b %Y') }}
+                            {% if b.due_date < today.date() %}<span class="overdue-badge">Overdue</span>{% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('borrowing.return_book', borrowing_id=b.borrowing_id) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-return"
+                                        onclick="return confirm('Return this book?')">
+                                    <i class="fas fa-undo me-1"></i>Return
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="dash-empty">
+                    <i class="fas fa-book-open"></i>
+                    <p>No books currently borrowed.</p>
+                    <a href="/catalog" class="btn btn-primary">Browse Catalog</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        {% if recommendations %}
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2><i class="fas fa-magic"></i> Picked For You</h2>
+                <a href="/recommendations">See all →</a>
+            </div>
+            <div class="dash-card-body">
+                <div class="mini-books">
+                    {% for rec in recommendations[:8] %}
+                    {% if rec.book %}
+                    {% set ci = loop.index0 % 6 %}
+                    <a href="/catalog/{{ rec.book.book_id }}" class="mini-book">
+                        <div class="mini-cover">
+                            {% if rec.book.cover_image_url %}
+                            <img src="{{ rec.book.cover_image_url }}" alt="{{ rec.book.title }}"
+                                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            {% endif %}
+                            <div class="mini-spine spine-c{{ ci }}"
+                                 {% if rec.book.cover_image_url %}style="display:none"{% endif %}>
+                                <div class="mini-spine-init">{{ rec.book.title[0].upper() }}</div>
+                                <div class="mini-spine-title">{{ rec.book.title }}</div>
+                            </div>
+                        </div>
+                        <p class="mini-title">{{ rec.book.title }}</p>
+                        <p class="mini-author">{{ rec.book.author or '' }}</p>
+                    </a>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div><!-- end left column -->
+
+    <!-- ══ RIGHT SIDEBAR ══ -->
+    <div>
+
+        <!-- ── Book of the Day ── -->
+        {% if book_of_day %}
+        {% set b = book_of_day %}
+        {% set ci = (b.book_id | int) % 6 %}
+        <div class="botd">
+            <div class="botd-header">
+                <i class="fas fa-sun"></i>
+                <h2>Book of the Day</h2>
+            </div>
+            <div class="botd-body">
+                <div style="display:flex;gap:1rem;margin-bottom:0.8rem;">
+                    <div class="botd-cover">
+                        {% if b.cover_image_url %}
+                        <img src="{{ b.cover_image_url }}" alt="{{ b.title }}"
+                             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                        {% endif %}
+                        <div class="botd-spine spine-c{{ ci }}"
+                             {% if b.cover_image_url %}style="display:none"{% endif %}>
+                            <div class="mini-spine-init">{{ b.title[0].upper() }}</div>
+                            <div class="mini-spine-title">{{ b.title }}</div>
+                        </div>
+                    </div>
+                    <div class="botd-info">
+                        <p class="botd-title">{{ b.title }}</p>
+                        <p class="botd-author">{{ b.author or 'Unknown' }}</p>
+                        {% if b.genre %}
+                        <span class="badge bg-primary botd-genre">{{ b.genre }}</span>
+                        {% endif %}
+                        {% if b.is_available() %}
+                        <span class="badge bg-success botd-genre ms-1">Available</span>
+                        {% else %}
+                        <span class="badge bg-danger botd-genre ms-1">Borrowed</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if b.description %}
+                <p class="botd-quote">{{ b.description[:140] }}{% if b.description|length > 140 %}…{% endif %}</p>
+                {% else %}
+                <p class="botd-quote">"A book is a dream that you hold in your hand."</p>
+                {% endif %}
+                <a href="/catalog/{{ b.book_id }}" class="btn-botd">
+                    <i class="fas fa-book-open me-1"></i>View Book
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ── Reading Challenge ── -->
+        <div class="challenge">
+            <div class="challenge-header">
+                <h2><i class="fas fa-trophy"></i> {{ today.year }} Reading Challenge</h2>
+                <span style="font-size:0.7rem;color:var(--muted);" id="challengeDate">
+                    {{ today.strftime('%b %d') }}
+                </span>
+            </div>
+            <div class="challenge-body">
+                {% set read = stats.total_borrowings if stats else 0 %}
+                {% set goal_val = reading_goal if reading_goal else 12 %}
+                {% set pct = [[((read / goal_val) * 100)|int, 100]|min, 0]|max %}
+
+                <div class="donut-wrap">
+                    <div class="donut">
+                        <svg width="80" height="80" viewBox="0 0 80 80">
+                            <circle class="donut-bg"  cx="40" cy="40" r="32"/>
+                            <circle class="donut-fill" cx="40" cy="40" r="32"
+                                    stroke-dasharray="201"
+                                    stroke-dashoffset="{{ 201 - (201 * pct / 100) }}"
+                                    id="donutFill"/>
+                        </svg>
+                        <div class="donut-label">
+                            <span class="donut-pct" id="donutPct">{{ pct }}%</span>
+                            <span class="donut-sub">done</span>
+                        </div>
+                    </div>
+                    <div class="challenge-nums">
+                        <p>Books read</p>
+                        <h3 id="readCount">{{ read }}</h3>
+                        <p style="margin-top:0.4rem;">Goal</p>
+                        <h3 id="goalCount" style="color:var(--green);">{{ goal_val }}</h3>
+                        {% if read < goal_val %}
+                        <p class="remaining">{{ goal_val - read }} to go!</p>
+                        {% else %}
+                        <p class="remaining">🎉 Goal reached!</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="prog-bar-wrap">
+                    <div class="prog-bar-label">
+                        <span>Progress</span>
+                        <span>{{ read }}/{{ goal_val }}</span>
+                    </div>
+                    <div class="prog-bar">
+                        <div class="prog-fill" id="progFill" style="width:{{ pct }}%;"></div>
+                    </div>
+                </div>
+
+                <!-- Milestone badges -->
+                <div class="milestones">
+                    <span class="milestone {% if read >= 1 %}earned{% endif %}">🌱 First</span>
+                    <span class="milestone {% if read >= 5 %}earned{% endif %}">📚 5 books</span>
+                    <span class="milestone {% if read >= 10 %}earned{% endif %}">🔥 10 books</span>
+                    <span class="milestone {% if read >= goal_val and read > 0 %}earned{% endif %}">🏆 Goal!</span>
+                </div>
+
+                <!-- Goal editor -->
+                <div class="goal-edit">
+                    <input type="number" id="goalInput" value="{{ goal_val }}" min="1" max="365"
+                           placeholder="Set goal">
+                    <button onclick="saveGoal()">Update</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Favourite Genres ── -->
+        {% if favorite_genres %}
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <h2><i class="fas fa-heart"></i> Your Genres</h2>
+                <a href="/catalog">Browse →</a>
+            </div>
+            <div class="genre-chips-dash">
+                {% for genre in favorite_genres %}
+                <a href="/catalog?genre={{ genre.name }}" class="genre-chip-dash">
+                    {{ genre.name }}
+                    <span class="cnt">{{ genre.count }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div><!-- end sidebar -->
+
+</div><!-- end dash-grid -->
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Reading Challenge — persist goal in localStorage ──────────────────────
+function saveGoal() {
+    const input = document.getElementById('goalInput');
+    const goal  = Math.max(1, parseInt(input.value) || 12);
+    input.value = goal;
+    localStorage.setItem('readingGoal_{{ current_user.user_id }}', goal);
+    updateChallenge(goal);
+}
+
+function updateChallenge(goal) {
+    const read = {{ stats.total_borrowings if stats else 0 }};
+    const pct  = Math.min(100, Math.round((read / goal) * 100));
+
+    // Donut
+    const circumference = 201;
+    document.getElementById('donutFill').setAttribute(
+        'stroke-dashoffset', circumference - (circumference * pct / 100)
+    );
+    document.getElementById('donutPct').textContent = pct + '%';
+    document.getElementById('goalCount').textContent = goal;
+
+    // Progress bar
+    document.getElementById('progFill').style.width = pct + '%';
+
+    // Milestones
+    const milestones = document.querySelectorAll('.milestone');
+    const thresholds = [1, 5, 10, goal];
+    milestones.forEach((m, i) => {
+        m.classList.toggle('earned', read >= thresholds[i]);
+    });
+}
+
+// ── Fix cached broken cover images ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    // Restore saved goal
+    const savedGoal = localStorage.getItem('readingGoal_{{ current_user.user_id }}');
+    if (savedGoal) {
+        document.getElementById('goalInput').value = savedGoal;
+        updateChallenge(parseInt(savedGoal));
+    }
+
+    // Spine fallback
+    document.querySelectorAll('.mini-cover img, .botd-cover img').forEach(img => {
+        if (img.complete && !img.naturalWidth) {
+            img.style.display = 'none';
+            const spine = img.nextElementSibling;
+            if (spine) spine.style.display = 'flex';
+        }
+    });
+});
+</script>
+{% endblock %}

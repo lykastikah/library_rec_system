@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book_list.name }}{% endblock %}
+
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-list"></i> {{ book_list.name }}</h1>
+        {% if book_list.description %}
+        <p class="text-muted">{{ book_list.description }}</p>
+        {% endif %}
+        <div class="d-flex gap-2 align-items-center">
+            <span class="badge {% if book_list.is_public %}bg-success{% else %}bg-secondary{% endif %}">
+                <i class="fas fa-{% if book_list.is_public %}globe{% else %}lock{% endif %}"></i>
+                {% if book_list.is_public %}Public{% else %}Private{% endif %}
+            </span>
+            <span class="text-muted small">
+                Created {{ book_list.created_date.strftime('%B %d, %Y') }}
+            </span>
+            <span class="text-muted small">
+                <i class="fas fa-book"></i> {{ items|length }} books
+            </span>
+        </div>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('book_lists.my_lists') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Lists
+        </a>
+    </div>
+</div>
+
+{% if items %}
+<div class="row g-4">
+    {% for item in items %}
+    <div class="col-lg-2 col-md-3 col-sm-4 col-6">
+        <div class="card h-100">
+            <a href="/catalog/{{ item.book.book_id }}" class="book-card-uniform">
+                <div class="uniform-book-cover">
+                    {% if item.book.cover_image_url %}
+                    <img src="{{ item.book.cover_image_url }}" alt="{{ item.book.title }}"
+                         onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'cover-fallback\'><i class=\'fas fa-book\'></i><div class=\'fallback-title\'>{{ item.book.title[:30] }}</div></div>';">
+                    {% else %}
+                    <div class="cover-fallback">
+                        <i class="fas fa-book"></i>
+                        <div class="fallback-title">{{ item.book.title[:30] }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="card-body p-2">
+                <h6 class="uniform-book-title">
+                    <a href="/catalog/{{ item.book.book_id }}" class="text-decoration-none">
+                        {{ item.book.title }}
+                    </a>
+                </h6>
+                <p class="uniform-book-author">{{ item.book.author }}</p>
+                
+                {% if item.note %}
+                <p class="small text-muted fst-italic">{{ item.note }}</p>
+                {% endif %}
+                
+                {% if book_list.user_id == current_user.user_id %}
+                <form method="POST" action="{{ url_for('book_lists.remove_book_from_list', item_id=item.item_id) }}" class="mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger w-100" onclick="return confirm('Remove from list?')">
+                        <i class="fas fa-times"></i> Remove
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+    <h3>No books in this list yet</h3>
+    <p class="text-muted">Browse the catalog to add books!</p>
+    <a href="/catalog" class="btn btn-primary">
+        <i class="fas fa-search"></i> Browse Books
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

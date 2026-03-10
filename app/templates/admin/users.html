@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+{% block title %}User Management — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   ADMIN USERS
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Search bar ── */
+.search-bar {
+    display: flex; gap: 0.6rem; margin-bottom: 1.4rem;
+}
+.search-wrap {
+    position: relative; flex: 1; max-width: 360px;
+}
+.search-wrap i {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: 0.82rem; pointer-events: none;
+}
+.search-wrap input {
+    width: 100%; padding: 8px 12px 8px 34px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--white); font-size: 0.85rem;
+    transition: border-color 0.2s;
+}
+.search-wrap input:focus { border-color: var(--blue); outline: none; }
+.search-wrap input::placeholder { color: var(--muted); }
+
+/* ── Table card ── */
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { color: var(--blue); font-size: 0.85rem; }
+.record-count { font-size: 0.75rem; color: var(--muted); }
+
+/* ── Table ── */
+.u-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.u-table th {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+}
+.u-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text); vertical-align: middle;
+}
+.u-table tr:last-child td { border-bottom: none; }
+.u-table tr:hover td { background: rgba(79,124,255,0.04); }
+
+/* ── User cell ── */
+.user-cell { display: flex; align-items: center; gap: 0.7rem; }
+.user-avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.82rem; color: white;
+}
+.avatar-admin  { background: linear-gradient(135deg, #e86b8a, #c04060); }
+.avatar-patron { background: linear-gradient(135deg, #4f7cff, #2a50cc); }
+.user-name { font-weight: 600; color: var(--white); line-height: 1.2; }
+.user-username { font-size: 0.7rem; color: var(--muted); }
+
+.id-chip {
+    font-size: 0.68rem; color: var(--muted); font-family: monospace;
+    background: var(--bg3); padding: 2px 7px; border-radius: 6px;
+}
+
+/* ── Pills ── */
+.pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 10px; border-radius: 10px;
+    font-size: 0.68rem; font-weight: 700; text-transform: capitalize;
+}
+.pill-admin   { background: rgba(232,107,138,0.15); color: var(--pink); }
+.pill-patron  { background: rgba(79,124,255,0.15);  color: var(--blue-light); }
+.pill-active  { background: rgba(78,203,138,0.15);  color: var(--green); }
+.pill-inactive{ background: rgba(122,128,160,0.12); color: var(--muted); border: 1px solid var(--border); }
+
+/* ── View button ── */
+.btn-view {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 5px 13px; font-size: 0.75rem; font-weight: 600;
+    border-radius: 10px; text-decoration: none; transition: all 0.2s;
+    background: var(--blue-dim); border: 1px solid rgba(79,124,255,0.2);
+    color: var(--blue-light);
+}
+.btn-view:hover { background: rgba(79,124,255,0.22); color: var(--blue-light); }
+
+/* ── Action buttons ── */
+.action-btns { display: flex; gap: 0.35rem; }
+.btn-icon {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; text-decoration: none; border: 1px solid;
+    transition: all 0.2s; cursor: pointer; background: transparent;
+}
+.btn-icon.view  { border-color: rgba(0,212,255,0.25);  color: var(--cyan); }
+.btn-icon.edit  { border-color: rgba(232,184,75,0.25); color: var(--gold); }
+.btn-icon.del   { border-color: rgba(232,107,138,0.25);color: var(--pink); }
+.btn-icon.view:hover { background: rgba(0,212,255,0.1); }
+.btn-icon.edit:hover { background: rgba(232,184,75,0.1); }
+.btn-icon.del:hover  { background: rgba(232,107,138,0.1); }
+
+/* ── Empty ── */
+.u-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+.u-empty i { font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 0.6rem; }
+.u-empty p { font-size: 0.85rem; margin: 0; }
+
+/* ── Pagination ── */
+.pager { display: flex; justify-content: center; gap: 4px; padding: 1rem; }
+.page-link {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 8px; padding: 6px 13px; font-size: 0.82rem;
+    text-decoration: none; transition: all 0.2s; display: inline-block;
+}
+.page-link:hover  { background: var(--blue-dim); border-color: var(--blue); color: var(--blue-light); }
+.page-link.active { background: var(--blue); border-color: var(--blue); color: white; pointer-events: none; }
+.page-link.disabled { opacity: 0.35; pointer-events: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-users me-2" style="color:var(--blue);font-size:1.1rem;"></i>User Management</h1>
+        <p>{{ users.total }} registered users</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Dashboard
+    </a>
+</div>
+
+<!-- Search -->
+<div class="search-bar">
+    <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="userSearch" placeholder="Search by name, username or email…"
+               oninput="filterUsers(this.value)">
+    </div>
+</div>
+
+<!-- Table -->
+<div class="a-card">
+    <div class="a-card-header">
+        <h2><i class="fas fa-table"></i> All Users</h2>
+        <span class="record-count" id="visibleCount">{{ users.total }} users</span>
+    </div>
+
+    {% if users.items %}
+    <table class="u-table" id="usersTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Registered</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users.items %}
+            <tr class="user-row"
+                data-search="{{ (user.username ~ ' ' ~ user.full_name ~ ' ' ~ user.email)|lower }}">
+                <td><span class="id-chip">#{{ user.user_id }}</span></td>
+
+                <td>
+                    <div class="user-cell">
+                        <div class="user-avatar {{ 'avatar-admin' if user.user_type == 'admin' else 'avatar-patron' }}">
+                            {{ user.full_name[0].upper() if user.full_name else user.username[0].upper() }}
+                        </div>
+                        <div>
+                            <div class="user-name">{{ user.full_name or '—' }}</div>
+                            <div class="user-username">@{{ user.username }}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <td style="color:var(--muted);">{{ user.email }}</td>
+
+                <td>
+                    {% if user.user_type == 'admin' %}
+                    <span class="pill pill-admin"><i class="fas fa-shield-alt"></i> Admin</span>
+                    {% else %}
+                    <span class="pill pill-patron"><i class="fas fa-user"></i> Patron</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if user.account_status == 'active' %}
+                    <span class="pill pill-active"><i class="fas fa-circle" style="font-size:0.5rem;"></i> Active</span>
+                    {% else %}
+                    <span class="pill pill-inactive"><i class="fas fa-circle" style="font-size:0.5rem;"></i> {{ user.account_status }}</span>
+                    {% endif %}
+                </td>
+
+                <td style="white-space:nowrap;color:var(--muted);">
+                    {{ user.registration_date.strftime('%d %b %Y') }}
+                </td>
+
+                <td>
+                    <div class="action-btns">
+                        <a href="{{ url_for('admin.user_detail', user_id=user.user_id) }}"
+                           class="btn-icon view" title="View user">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        <a href="{{ url_for('admin.edit_user', user_id=user.user_id) }}"
+                           class="btn-icon edit" title="Edit user">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% if user.user_id != current_user.user_id %}
+                        <button class="btn-icon del" title="Delete user"
+                                onclick="confirmDelete({{ user.user_id }}, '{{ user.username }}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <div class="u-empty">
+        <i class="fas fa-users"></i>
+        <p>No users found.</p>
+    </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if users.pages > 1 %}
+    <div class="pager">
+        <a class="page-link {% if not users.has_prev %}disabled{% endif %}"
+           href="?page={{ users.prev_num }}">
+            <i class="fas fa-chevron-left"></i>
+        </a>
+
+        {% for page_num in users.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                <a class="page-link {% if page_num == users.page %}active{% endif %}"
+                   href="?page={{ page_num }}">{{ page_num }}</a>
+            {% else %}
+                <span class="page-link disabled">…</span>
+            {% endif %}
+        {% endfor %}
+
+        <a class="page-link {% if not users.has_next %}disabled{% endif %}"
+           href="?page={{ users.next_num }}">
+            <i class="fas fa-chevron-right"></i>
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- Delete confirmation modal -->
+<div id="deleteModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);
+     backdrop-filter:blur(4px);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;
+                padding:1.6rem;max-width:380px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+            <div style="width:40px;height:40px;border-radius:10px;background:rgba(232,107,138,0.15);
+                        border:1px solid rgba(232,107,138,0.3);display:flex;align-items:center;
+                        justify-content:center;color:var(--pink);font-size:1rem;flex-shrink:0;">
+                <i class="fas fa-trash"></i>
+            </div>
+            <div>
+                <p style="font-weight:700;color:var(--white);margin:0;font-size:0.95rem;">Delete User</p>
+                <p style="color:var(--muted);font-size:0.78rem;margin:0;">This action cannot be undone</p>
+            </div>
+        </div>
+        <p style="font-size:0.85rem;color:var(--text);margin:0 0 1.2rem;">
+            Are you sure you want to delete <strong id="deleteUsername" style="color:var(--white);"></strong>?
+            All their borrowings and recommendations will also be removed.
+        </p>
+        <form id="deleteForm" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div style="display:flex;gap:0.6rem;justify-content:flex-end;">
+                <button type="button" onclick="closeDelete()"
+                        style="padding:8px 18px;border-radius:16px;background:transparent;
+                               border:1px solid var(--border);color:var(--muted);cursor:pointer;
+                               font-size:0.85rem;transition:all 0.2s;">
+                    Cancel
+                </button>
+                <button type="submit"
+                        style="padding:8px 18px;border-radius:16px;
+                               background:linear-gradient(135deg,#e86b8a,#c04060);
+                               border:none;color:white;cursor:pointer;font-size:0.85rem;
+                               font-weight:600;box-shadow:0 3px 10px rgba(232,107,138,0.3);">
+                    <i class="fas fa-trash me-1"></i> Delete
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function confirmDelete(userId, username) {
+    document.getElementById('deleteUsername').textContent = '@' + username;
+    document.getElementById('deleteForm').action = '/admin/users/' + userId + '/delete';
+    const modal = document.getElementById('deleteModal');
+    modal.style.display = 'flex';
+}
+function closeDelete() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeDelete();
+});
+
+function filterUsers(query) {
+    const q     = query.toLowerCase().trim();
+    const rows  = document.querySelectorAll('.user-row');
+    let visible = 0;
+
+    rows.forEach(row => {
+        const match = !q || row.dataset.search.includes(q);
+        row.style.display = match ? '' : 'none';
+        if (match) visible++;
+    });
+
+    const countEl = document.getElementById('visibleCount');
+    if (countEl) countEl.textContent = visible + ' user' + (visible !== 1 ? 's' : '');
+}
+</script>
+{% endblock %}

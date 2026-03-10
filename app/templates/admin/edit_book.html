@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+{% block title %}Edit Book — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   EDIT BOOK PAGE
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Layout ── */
+.edit-book-grid {
+    display: grid; grid-template-columns: 1fr 280px;
+    gap: 1.4rem; align-items: start;
+}
+@media(max-width:900px) { .edit-book-grid { grid-template-columns: 1fr; } }
+
+/* ── Form Card ── */
+.form-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+}
+.form-card-header {
+    padding: 0.85rem 1.3rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.88rem; font-weight: 700; color: var(--white);
+}
+.form-card-header i { color: var(--blue); font-size: 0.85rem; }
+.form-card-body { padding: 1.4rem; }
+
+/* ── ISBN tip ── */
+.isbn-tip {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.18);
+    border-radius: 10px; padding: 0.7rem 1rem;
+    font-size: 0.8rem; color: var(--cyan); margin-bottom: 1.3rem;
+}
+.isbn-tip i { flex-shrink: 0; }
+
+/* ── ISBN bar ── */
+.isbn-bar { display: flex; gap: 0.6rem; align-items: flex-end; margin-bottom: 1.2rem; }
+.isbn-bar .field { flex: 1; }
+
+/* ── Status alerts ── */
+.fetch-alert {
+    display: none; align-items: center; gap: 0.6rem;
+    padding: 0.65rem 1rem; border-radius: 10px; font-size: 0.82rem;
+    margin-bottom: 1rem;
+}
+.fetch-alert.loading { background: rgba(79,124,255,0.1);  border: 1px solid rgba(79,124,255,0.25); color: var(--blue-light); }
+.fetch-alert.success { background: rgba(78,203,138,0.1);  border: 1px solid rgba(78,203,138,0.25); color: var(--green); }
+.fetch-alert.error   { background: rgba(232,107,138,0.1); border: 1px solid rgba(232,107,138,0.25); color: var(--pink); }
+.fetch-alert.show    { display: flex; }
+
+/* ── Divider ── */
+.form-divider { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+
+/* ── Field labels ── */
+.f-label {
+    display: block; font-size: 0.72rem; font-weight: 700;
+    color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 5px;
+}
+.f-label .req { color: var(--pink); margin-left: 2px; }
+.f-hint { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+/* ── Field rows ── */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+@media(max-width:580px) { .field-row { grid-template-columns: 1fr; } }
+.f-group { margin-bottom: 1rem; }
+
+/* ── Fetch button ── */
+.btn-fetch {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 18px; font-size: 0.85rem; font-weight: 600; border-radius: 12px;
+    background: rgba(79,124,255,0.15); border: 1px solid rgba(79,124,255,0.3);
+    color: var(--blue-light); cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.btn-fetch:hover { background: rgba(79,124,255,0.25); }
+.btn-fetch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Form actions ── */
+.form-actions {
+    display: flex; gap: 0.6rem; padding-top: 0.5rem;
+    border-top: 1px solid var(--border); margin-top: 1.2rem;
+}
+.btn-submit {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 22px; font-size: 0.88rem; font-weight: 600; border-radius: 20px;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    border: none; color: white; cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(79,124,255,0.3);
+}
+.btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(79,124,255,0.45); }
+.btn-cancel {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 9px 18px; font-size: 0.85rem; font-weight: 600; border-radius: 20px;
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    text-decoration: none; transition: all 0.2s;
+}
+.btn-cancel:hover { border-color: var(--pink); color: var(--pink); }
+
+/* ── Sidebar cards ── */
+.sidebar-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1rem;
+}
+.sidebar-card-header {
+    padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border);
+    font-size: 0.82rem; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 0.4rem;
+}
+.sidebar-card-header i { color: var(--blue); }
+.sidebar-card-body { padding: 1.1rem; }
+
+/* ── Book cover preview ── */
+.preview-cover {
+    width: 120px; height: 180px; border-radius: 8px; overflow: hidden;
+    background: var(--bg3); margin: 0 auto 0.9rem;
+    box-shadow: 4px 4px 14px rgba(0,0,0,0.5); position: relative;
+}
+.preview-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.preview-spine {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 10px 8px;
+    background: linear-gradient(160deg, #1b2d52, #0a1628);
+    border-left: 4px solid #4f7cff;
+}
+.preview-spine::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0;
+    width: 5px; background: rgba(0,0,0,0.2);
+}
+.preview-spine-init {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.85rem; color: rgba(255,255,255,0.85);
+}
+.preview-spine-title {
+    font-family: 'Merriweather', serif; font-size: 0.6rem; font-weight: 700;
+    color: rgba(255,255,255,0.9); line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+}
+.preview-book-title { font-size: 0.88rem; font-weight: 700; color: var(--white); text-align: center; margin: 0 0 0.2rem; }
+.preview-book-author { font-size: 0.75rem; color: var(--muted); text-align: center; margin: 0 0 0.5rem; }
+
+/* ── Stats rows ── */
+.stat-row-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.5rem 0; border-bottom: 1px solid rgba(35,40,64,0.5);
+    font-size: 0.82rem;
+}
+.stat-row-item:last-child { border-bottom: none; }
+.stat-row-item span { color: var(--muted); }
+.stat-row-item strong { color: var(--white); }
+
+.pill-genre { display: inline-flex; padding: 3px 10px; border-radius: 10px; font-size: 0.68rem; font-weight: 700; background: rgba(0,212,255,0.1); color: var(--cyan); }
+.pill-avail { display: inline-flex; padding: 3px 10px; border-radius: 10px; font-size: 0.68rem; font-weight: 700; background: rgba(78,203,138,0.15); color: var(--green); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-edit me-2" style="color:var(--blue);font-size:1.1rem;"></i>Edit Book</h1>
+        <p>Update details for "{{ book.title[:50] }}{% if book.title|length > 50 %}…{% endif %}"</p>
+    </div>
+    <a href="{{ url_for('admin.books') }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> Back to Books
+    </a>
+</div>
+
+<div class="edit-book-grid">
+
+    <!-- ── Form ── -->
+    <div class="form-card">
+        <div class="form-card-header">
+            <i class="fas fa-book"></i> Book Details
+        </div>
+        <div class="form-card-body">
+
+            <div class="isbn-tip">
+                <i class="fas fa-sync-alt"></i>
+                <span><strong>Quick Update:</strong> Change the ISBN and click Fetch to pull the latest data from Open Library.</span>
+            </div>
+
+            <form method="POST" id="editForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <!-- Title -->
+                <div class="f-group">
+                    <label class="f-label">Title <span class="req">*</span></label>
+                    <input type="text" name="title" id="titleInput" class="form-control"
+                           value="{{ book.title }}" required>
+                </div>
+
+                <!-- Author -->
+                <div class="f-group">
+                    <label class="f-label">Author <span class="req">*</span></label>
+                    <input type="text" name="author" id="authorInput" class="form-control"
+                           value="{{ book.author }}" required>
+                </div>
+
+                <!-- ISBN + Fetch -->
+                <div class="isbn-bar">
+                    <div class="field">
+                        <label class="f-label">ISBN</label>
+                        <input type="text" name="isbn" id="isbnInput" class="form-control"
+                               value="{{ book.isbn or '' }}" placeholder="ISBN-10 or ISBN-13">
+                    </div>
+                    <button type="button" class="btn-fetch" id="fetchBtn" onclick="fetchBookData()">
+                        <i class="fas fa-sync-alt"></i> Fetch from ISBN
+                    </button>
+                </div>
+
+                <!-- Status messages -->
+                <div class="fetch-alert loading" id="loadingAlert">
+                    <i class="fas fa-spinner fa-spin"></i> Fetching from Open Library…
+                </div>
+                <div class="fetch-alert success" id="successAlert">
+                    <i class="fas fa-check-circle"></i> Fields updated from Open Library! Review and save.
+                </div>
+                <div class="fetch-alert error" id="errorAlert">
+                    <i class="fas fa-times-circle"></i> <span id="errorMessage">Could not fetch book details.</span>
+                </div>
+
+                <hr class="form-divider">
+
+                <!-- Year + Publisher -->
+                <div class="field-row">
+                    <div>
+                        <label class="f-label">Publication Year</label>
+                        <input type="number" name="publication_year" id="yearInput"
+                               class="form-control" value="{{ book.publication_year or '' }}"
+                               min="1000" max="2100">
+                    </div>
+                    <div>
+                        <label class="f-label">Publisher</label>
+                        <input type="text" name="publisher" id="publisherInput"
+                               class="form-control" value="{{ book.publisher or '' }}">
+                    </div>
+                </div>
+
+                <!-- Genre + Copies -->
+                <div class="field-row">
+                    <div>
+                        <label class="f-label">Genre</label>
+                        <input type="text" name="genre" id="genreInput"
+                               class="form-control" value="{{ book.genre or '' }}">
+                    </div>
+                    <div>
+                        <label class="f-label">Total Copies <span class="req">*</span></label>
+                        <input type="number" name="total_copies" class="form-control"
+                               value="{{ book.total_copies }}" min="1" required>
+                        <p class="f-hint">{{ book.available_copies }} currently available</p>
+                    </div>
+                </div>
+
+                <!-- Cover URL (hidden) -->
+                <input type="hidden" name="cover_image_url" id="coverInput"
+                       value="{{ book.cover_image_url or '' }}">
+
+                <!-- Description -->
+                <div class="f-group">
+                    <label class="f-label">Description</label>
+                    <textarea name="description" id="descriptionInput"
+                              class="form-control" rows="4">{{ book.description or '' }}</textarea>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Update Book
+                    </button>
+                    <a href="{{ url_for('admin.books') }}" class="btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div>
+
+        <!-- Cover preview -->
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <i class="fas fa-eye"></i> Current Cover
+            </div>
+            <div class="sidebar-card-body" style="text-align:center;">
+                <div class="preview-cover">
+                    {% if book.cover_image_url %}
+                    <img src="{{ book.cover_image_url }}" alt="{{ book.title }}"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    {% endif %}
+                    <div class="preview-spine"
+                         {% if book.cover_image_url %}style="display:none"{% endif %}>
+                        <div class="preview-spine-init">{{ book.title[0].upper() }}</div>
+                        <div class="preview-spine-title">{{ book.title }}</div>
+                    </div>
+                </div>
+                <p class="preview-book-title">{{ book.title[:40] }}{% if book.title|length > 40 %}…{% endif %}</p>
+                <p class="preview-book-author">{{ book.author }}</p>
+                {% if book.genre %}
+                <span class="pill-genre">{{ book.genre }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <i class="fas fa-chart-bar"></i> Book Stats
+            </div>
+            <div class="sidebar-card-body">
+                <div class="stat-row-item">
+                    <span>Book ID</span>
+                    <strong style="font-family:monospace;color:var(--muted);">#{{ book.book_id }}</strong>
+                </div>
+                <div class="stat-row-item">
+                    <span>Total Copies</span>
+                    <strong>{{ book.total_copies }}</strong>
+                </div>
+                <div class="stat-row-item">
+                    <span>Available</span>
+                    <span class="pill-avail">{{ book.available_copies }} free</span>
+                </div>
+                <div class="stat-row-item">
+                    <span>On Loan</span>
+                    <strong>{{ book.total_copies - book.available_copies }}</strong>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Status helpers ────────────────────────────────────────────────────────────
+function showAlert(type) {
+    ['loading','success','error'].forEach(t =>
+        document.getElementById(t + 'Alert').classList.remove('show')
+    );
+    if (type) document.getElementById(type + 'Alert').classList.add('show');
+}
+
+// ── Fetch from Open Library ───────────────────────────────────────────────────
+async function fetchBookData() {
+    const isbn = document.getElementById('isbnInput').value.trim();
+    if (!isbn) { alert('Please enter an ISBN first.'); return; }
+
+    if (!confirm('Fetch and overwrite fields from Open Library?\n\nTitle, author, publisher, year, description, genre and cover will be replaced if found.\n\nContinue?')) return;
+
+    const btn = document.getElementById('fetchBtn');
+    showAlert('loading');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching…';
+
+    try {
+        const response = await fetch(`/admin/api/fetch-isbn?isbn=${encodeURIComponent(isbn)}`);
+        const data = await response.json();
+
+        if (data.success) {
+            if (data.title)       document.getElementById('titleInput').value       = data.title;
+            if (data.author)      document.getElementById('authorInput').value      = data.author;
+            if (data.publisher)   document.getElementById('publisherInput').value   = data.publisher;
+            if (data.year)        document.getElementById('yearInput').value        = data.year;
+            if (data.description) document.getElementById('descriptionInput').value = data.description;
+            if (data.genre)       document.getElementById('genreInput').value       = data.genre;
+            if (data.cover_url)   document.getElementById('coverInput').value       = data.cover_url;
+            showAlert('success');
+            setTimeout(() => showAlert(null), 4000);
+        } else {
+            document.getElementById('errorMessage').textContent = data.message || 'Book not found in Open Library.';
+            showAlert('error');
+        }
+    } catch (err) {
+        console.error(err);
+        document.getElementById('errorMessage').textContent = 'Error fetching data. Please try again.';
+        showAlert('error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sync-alt"></i> Fetch from ISBN';
+    }
+}
+</script>
+{% endblock %}

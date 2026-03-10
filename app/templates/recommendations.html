@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}For You — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   FOR YOU PAGE
+═══════════════════════════════════════ */
+
+.rec-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.rec-header h1 { font-family: 'Merriweather', serif; font-size: 1.4rem; font-weight: 700; color: var(--white); margin: 0; }
+.rec-header h1 span {
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.rec-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+.rec-stats { display: flex; gap: 1rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+.stat-pill {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 30px; padding: 0.55rem 1.1rem; font-size: 0.85rem; color: var(--text);
+}
+.stat-pill i { font-size: 0.9rem; }
+.stat-pill strong { color: var(--white); }
+
+.genre-section { margin-bottom: 1.8rem; }
+.genre-section h2 { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
+.genre-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.genre-chip {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 6px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 0.82rem; color: var(--text);
+    text-decoration: none; transition: all 0.2s ease; cursor: pointer;
+    user-select: none;
+}
+.genre-chip:hover { background: var(--blue-dim); border-color: var(--blue); color: var(--blue-light); }
+.genre-chip.active { background: var(--blue-dim); border-color: var(--blue); color: var(--blue-light); }
+.genre-chip .chip-count {
+    font-size: 0.7rem; background: rgba(255,255,255,0.08);
+    padding: 1px 6px; border-radius: 10px; color: var(--muted);
+}
+.genre-chip.active .chip-count { background: rgba(79,124,255,0.2); color: var(--blue-light); }
+
+.section-hd { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+.section-hd h2 { font-family: 'Merriweather', serif; font-size: 1.05rem; font-weight: 700; color: var(--white); margin: 0; }
+.section-hd span { font-size: 0.8rem; color: var(--muted); }
+
+.rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-bottom: 2rem; }
+@media (max-width: 992px) { .rec-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 576px) { .rec-grid { grid-template-columns: 1fr; } }
+
+.rec-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; display: flex; transition: all 0.25s ease;
+    text-decoration: none; color: var(--text); position: relative;
+}
+.rec-card:hover { border-color: var(--border-glow); box-shadow: 0 8px 28px rgba(79,124,255,0.15); transform: translateY(-3px); color: var(--text); }
+.rec-card.hidden { display: none; }
+
+.rec-cover { width: 90px; flex-shrink: 0; position: relative; align-self: stretch; }
+.rec-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-spine {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: space-between; padding: 10px 8px;
+}
+.book-spine::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 5px; background: rgba(0,0,0,0.2); }
+.spine-top { display: flex; flex-direction: column; gap: 6px; }
+.spine-initial {
+    width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.13);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.85rem; color: rgba(255,255,255,0.85); flex-shrink: 0;
+}
+.spine-title {
+    font-family: 'Merriweather', serif; font-size: 0.6rem; font-weight: 700;
+    color: rgba(255,255,255,0.9); line-height: 1.3; word-break: break-word;
+    display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.spine-author { font-size: 0.52rem; color: rgba(255,255,255,0.48); font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spine-c0{background:linear-gradient(160deg,#1b2d52,#0a1628);border-left:3px solid #4f7cff}
+.spine-c1{background:linear-gradient(160deg,#2d1b3d,#150d20);border-left:3px solid #b07aff}
+.spine-c2{background:linear-gradient(160deg,#1a2e20,#0b1810);border-left:3px solid #4ecb8a}
+.spine-c3{background:linear-gradient(160deg,#2e1a1a,#180a0a);border-left:3px solid #e86b8a}
+.spine-c4{background:linear-gradient(160deg,#2a2010,#160f00);border-left:3px solid #e8b84b}
+.spine-c5{background:linear-gradient(160deg,#0e2832,#061318);border-left:3px solid #00d4ff}
+
+.rec-info { flex: 1; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.rec-rank { font-size: 0.68rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; }
+.rec-title { font-size: 0.88rem; font-weight: 700; color: var(--white); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+.rec-author { font-size: 0.75rem; color: var(--muted); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rec-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.rec-tags .badge { font-size: 0.62rem; padding: 3px 8px; border-radius: 8px; }
+.rec-why { font-size: 0.72rem; color: var(--muted); font-style: italic; margin-top: auto; padding-top: 0.4rem; border-top: 1px solid var(--border); line-height: 1.4; }
+.rec-why i { color: var(--blue); margin-right: 4px; }
+.rec-actions { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.rec-actions .btn { font-size: 0.72rem; padding: 5px 12px; border-radius: 16px; }
+
+.cover-avail { position: absolute; bottom: 6px; left: 6px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.4); }
+.cover-avail.available { background: var(--green); }
+.cover-avail.borrowed  { background: var(--pink); }
+
+.empty-rec { text-align: center; padding: 3.5rem 1rem; color: var(--muted); }
+.empty-rec i { font-size: 3rem; opacity: 0.35; margin-bottom: 1rem; display: block; }
+.empty-rec h3 { font-size: 1.1rem; color: var(--text); margin-bottom: 0.5rem; }
+.empty-rec p { font-size: 0.85rem; max-width: 360px; margin: 0 auto 1.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="rec-header">
+    <div>
+        <h1><i class="fas fa-magic me-2" style="color:var(--blue);font-size:1.1rem;font-style:normal;"></i>Books <span>For You</span></h1>
+        <p>AI-powered picks based on your reading history</p>
+    </div>
+</div>
+
+{% if recommendations %}
+<div class="rec-stats">
+    <div class="stat-pill">
+        <i class="fas fa-star" style="color:var(--gold);"></i>
+        <span><strong>{{ recommendations|length }}</strong> matched</span>
+    </div>
+    <div class="stat-pill">
+        <i class="fas fa-users" style="color:var(--cyan);"></i>
+        <span><strong>{{ similar_users_count }}</strong> similar readers</span>
+    </div>
+    <div class="stat-pill">
+        <i class="fas fa-chart-line" style="color:var(--green);"></i>
+        <span><strong>{{ match_score }}%</strong> avg match</span>
+    </div>
+</div>
+{% endif %}
+
+{% if favorite_genres %}
+<div class="genre-section">
+    <h2><i class="fas fa-heart me-1" style="color:var(--pink);"></i> Your Favourite Genres</h2>
+    <div class="genre-chips" id="genreChips">
+        <button class="genre-chip active" data-genre="all">
+            All <span class="chip-count">{{ recommendations|length }}</span>
+        </button>
+        {% for genre in favorite_genres %}
+        <button class="genre-chip" data-genre="{{ genre.name | e }}">
+            {{ genre.name }}
+            <span class="chip-count">{{ genre.count }}</span>
+        </button>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if recommendations %}
+<div class="section-hd">
+    <h2>Recommended Just For You</h2>
+    <span id="visibleCount">{{ recommendations|length }} books</span>
+</div>
+
+<div class="rec-grid" id="recGrid">
+    {% for rec in recommendations %}
+    {% set ci = loop.index0 % 6 %}
+    <div class="rec-card" data-genre="{{ rec.book.genre | e if rec.book.genre else '' }}">
+        <div class="rec-cover">
+            {% if rec.book.cover_image_url %}
+            <img src="{{ rec.book.cover_image_url }}" alt="{{ rec.book.title }}"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            {% endif %}
+            <div class="book-spine spine-c{{ ci }}"
+                 {% if rec.book.cover_image_url %}style="display:none"{% endif %}>
+                <div class="spine-top">
+                    <div class="spine-initial">{{ rec.book.title[0].upper() }}</div>
+                    <div class="spine-title">{{ rec.book.title }}</div>
+                </div>
+                <div class="spine-author">{{ rec.book.author or '' }}</div>
+            </div>
+            <span class="cover-avail {% if rec.book.is_available() %}available{% else %}borrowed{% endif %}"></span>
+        </div>
+
+        <div class="rec-info">
+            <span class="rec-rank">★ Pick #{{ loop.index }}</span>
+            <p class="rec-title">{{ rec.book.title }}</p>
+            <p class="rec-author">{{ rec.book.author or 'Unknown' }}</p>
+            <div class="rec-tags">
+                {% if rec.book.genre %}<span class="badge bg-primary">{{ rec.book.genre }}</span>{% endif %}
+                {% if rec.book.is_available() %}
+                <span class="badge bg-success">Available</span>
+                {% else %}
+                <span class="badge bg-danger">Borrowed</span>
+                {% endif %}
+            </div>
+            <p class="rec-why"><i class="fas fa-lightbulb"></i>Readers with similar taste loved this</p>
+            <div class="rec-actions">
+                <a href="{{ url_for('main.book_detail', book_id=rec.book.book_id) }}" class="btn btn-secondary">
+                    <i class="fas fa-eye me-1"></i>View
+                </a>
+                {% if rec.book.is_available() %}
+                <form method="POST" action="{{ url_for('borrowing.borrow_book', book_id=rec.book.book_id) }}" style="display:contents;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-book-reader me-1"></i>Borrow
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-rec">
+    <i class="fas fa-book-reader"></i>
+    <h3>No recommendations yet</h3>
+    <p>Borrow a few books and our AI will start finding your perfect matches.</p>
+    <a href="{{ url_for('main.catalog') }}" class="btn btn-primary">
+        <i class="fas fa-book me-1"></i>Browse Books
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // ── Genre filter — event delegation avoids onclick + special char issues ──
+    const chipsWrap = document.querySelector('.genre-chips');
+    if (chipsWrap) {
+        chipsWrap.addEventListener('click', function(e) {
+            const chip = e.target.closest('.genre-chip');
+            if (!chip) return;
+
+            chipsWrap.querySelectorAll('.genre-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+
+            const genre = chip.dataset.genre;
+            const cards = document.querySelectorAll('#recGrid .rec-card');
+            let visible = 0;
+            cards.forEach(card => {
+                const match = genre === 'all' || card.dataset.genre === genre;
+                card.classList.toggle('hidden', !match);
+                if (match) visible++;
+            });
+
+            const counter = document.getElementById('visibleCount');
+            if (counter) counter.textContent = visible + ' book' + (visible !== 1 ? 's' : '');
+        });
+    }
+
+    // ── Fix cached broken cover images ──
+    document.querySelectorAll('.rec-cover img').forEach(img => {
+        if (img.complete && !img.naturalWidth) {
+            img.style.display = 'none';
+            const spine = img.nextElementSibling;
+            if (spine) spine.style.display = 'flex';
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% block title %}{{ user.full_name or user.username }} — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   ADMIN USER DETAIL
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+.btn-back {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 7px 16px; font-size: 0.82rem; border-radius: 16px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.btn-back:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Layout ── */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.4rem;
+    align-items: start;
+}
+@media (max-width: 860px) { .detail-grid { grid-template-columns: 1fr; } }
+
+/* ── Profile card ── */
+.profile-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1.4rem;
+}
+.profile-card-top {
+    padding: 1.5rem 1.2rem; text-align: center;
+    background: linear-gradient(160deg, rgba(79,124,255,0.12), rgba(0,212,255,0.05));
+    border-bottom: 1px solid var(--border);
+}
+.profile-avatar {
+    width: 68px; height: 68px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 900; color: white;
+    margin: 0 auto 0.8rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.avatar-admin  { background: linear-gradient(135deg, #e86b8a, #c04060); }
+.avatar-patron { background: linear-gradient(135deg, #4f7cff, #2a50cc); }
+.profile-name { font-size: 1rem; font-weight: 700; color: var(--white); margin: 0 0 0.2rem; }
+.profile-username { font-size: 0.78rem; color: var(--muted); margin: 0 0 0.6rem; }
+
+.profile-card-body { padding: 1rem 1.2rem; }
+.info-row {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 0.5rem 0; border-bottom: 1px solid rgba(35,40,64,0.5);
+    gap: 0.5rem; font-size: 0.8rem;
+}
+.info-row:last-child { border-bottom: none; }
+.info-label { color: var(--muted); flex-shrink: 0; }
+.info-value { color: var(--white); font-weight: 500; text-align: right; word-break: break-all; }
+
+/* ── Pills ── */
+.pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 3px 10px; border-radius: 10px;
+    font-size: 0.68rem; font-weight: 700; text-transform: capitalize;
+}
+.pill-admin   { background: rgba(232,107,138,0.15); color: var(--pink); }
+.pill-patron  { background: rgba(79,124,255,0.15);  color: var(--blue-light); }
+.pill-active  { background: rgba(78,203,138,0.15);  color: var(--green); }
+.pill-inactive{ background: rgba(122,128,160,0.12); color: var(--muted); border: 1px solid var(--border); }
+
+/* ── Stat pills ── */
+.stat-row {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: 0.6rem; margin-bottom: 1.4rem;
+}
+.stat-pill {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 0.9rem 0.8rem; text-align: center;
+}
+.stat-pill h3 { font-size: 1.4rem; font-weight: 700; color: var(--white); margin: 0; line-height: 1; }
+.stat-pill p  { font-size: 0.7rem; color: var(--muted); margin: 0.3rem 0 0; }
+.stat-pill.blue  { border-color: rgba(79,124,255,0.2); }
+.stat-pill.green { border-color: rgba(78,203,138,0.2); }
+.stat-pill.gold  { border-color: rgba(232,184,75,0.2); }
+.stat-pill.blue  h3 { color: var(--blue-light); }
+.stat-pill.green h3 { color: var(--green); }
+.stat-pill.gold  h3 { color: var(--gold); }
+
+/* ── Section card ── */
+.a-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1.4rem;
+}
+.a-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.a-card-header h2 {
+    font-size: 0.88rem; font-weight: 700; color: var(--white); margin: 0;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.a-card-header h2 i { color: var(--blue); font-size: 0.85rem; }
+
+/* ── Borrowing table ── */
+.b-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.b-table th {
+    font-size: 0.7rem; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 0.6rem 1rem; border-bottom: 1px solid var(--border);
+    text-align: left; white-space: nowrap;
+}
+.b-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid rgba(35,40,64,0.5);
+    color: var(--text); vertical-align: middle;
+}
+.b-table tr:last-child td { border-bottom: none; }
+.b-table tr:hover td { background: rgba(79,124,255,0.04); }
+.book-title-cell { font-weight: 600; color: var(--white); }
+.book-title-cell small { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 400; }
+.pill-borrowed { background: rgba(232,184,75,0.15);  color: var(--gold); }
+.pill-returned { background: rgba(78,203,138,0.15);  color: var(--green); }
+.pill-overdue  { background: rgba(232,107,138,0.15); color: var(--pink); }
+.overdue-flag {
+    display: inline-block; font-size: 0.62rem; font-weight: 700;
+    background: var(--pink); color: white; padding: 1px 6px;
+    border-radius: 8px; margin-left: 4px;
+}
+
+/* ── Empty ── */
+.a-empty { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
+.a-empty i { font-size: 1.6rem; opacity: 0.3; display: block; margin-bottom: 0.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-user me-2" style="color:var(--blue);font-size:1.1rem;"></i>
+            {{ user.full_name or user.username }}
+        </h1>
+        <p>User profile and activity</p>
+    </div>
+    <a href="{{ url_for('admin.users') }}" class="btn-back">
+        <i class="fas fa-arrow-left"></i> All Users
+    </a>
+</div>
+
+<div class="detail-grid">
+
+    <!-- ── Left: Profile card ── -->
+    <div>
+        <div class="profile-card">
+            <div class="profile-card-top">
+                <div class="profile-avatar {{ 'avatar-admin' if user.user_type == 'admin' else 'avatar-patron' }}">
+                    {{ user.full_name[0].upper() if user.full_name else user.username[0].upper() }}
+                </div>
+                <p class="profile-name">{{ user.full_name or '—' }}</p>
+                <p class="profile-username">@{{ user.username }}</p>
+                {% if user.user_type == 'admin' %}
+                <span class="pill pill-admin"><i class="fas fa-shield-alt"></i> Admin</span>
+                {% else %}
+                <span class="pill pill-patron"><i class="fas fa-user"></i> Patron</span>
+                {% endif %}
+            </div>
+            <div class="profile-card-body">
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ user.email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Status</span>
+                    <span class="info-value">
+                        {% if user.account_status == 'active' %}
+                        <span class="pill pill-active"><i class="fas fa-circle" style="font-size:0.45rem;"></i> Active</span>
+                        {% else %}
+                        <span class="pill pill-inactive">{{ user.account_status }}</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Registered</span>
+                    <span class="info-value">{{ user.registration_date.strftime('%d %b %Y') }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">User ID</span>
+                    <span class="info-value" style="font-family:monospace;color:var(--muted);">#{{ user.user_id }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Right: Stats + History ── -->
+    <div>
+
+        <!-- Stats -->
+        <div class="stat-row">
+            <div class="stat-pill blue">
+                <h3>{{ stats.total_borrowings }}</h3>
+                <p>Total Borrows</p>
+            </div>
+            <div class="stat-pill green">
+                <h3>{{ stats.active_borrowings }}</h3>
+                <p>Active Loans</p>
+            </div>
+            <div class="stat-pill gold">
+                <h3>{{ stats.recommendations_count }}</h3>
+                <p>Recommendations</p>
+            </div>
+        </div>
+
+        <!-- Borrowing History -->
+        <div class="a-card">
+            <div class="a-card-header">
+                <h2><i class="fas fa-history"></i> Borrowing History</h2>
+                <span style="font-size:0.75rem;color:var(--muted);">
+                    {{ borrowings|length }} record{{ 's' if borrowings|length != 1 else '' }}
+                </span>
+            </div>
+
+            {% if borrowings %}
+            <table class="b-table">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Borrowed</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in borrowings[:15] %}
+                    {% set is_overdue = b.status == 'borrowed' and b.due_date < today %}
+                    <tr>
+                        <td>
+                            <span class="book-title-cell">
+                                {{ b.book.title[:42] }}{% if b.book.title|length > 42 %}…{% endif %}
+                                <small>{{ b.book.author }}</small>
+                            </span>
+                        </td>
+                        <td style="white-space:nowrap;color:var(--muted);">
+                            {{ b.borrow_date.strftime('%d %b %Y') }}
+                        </td>
+                        <td style="white-space:nowrap;">
+                            {{ b.due_date.strftime('%d %b %Y') }}
+                            {% if is_overdue %}
+                            <span class="overdue-flag">Overdue</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if is_overdue %}
+                            <span class="pill pill-overdue">overdue</span>
+                            {% elif b.status == 'borrowed' %}
+                            <span class="pill pill-borrowed">borrowed</span>
+                            {% else %}
+                            <span class="pill pill-returned">returned</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if borrowings|length > 15 %}
+            <div style="padding:0.75rem 1.2rem;border-top:1px solid var(--border);font-size:0.78rem;color:var(--muted);">
+                Showing 15 of {{ borrowings|length }} records.
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="a-empty">
+                <i class="fas fa-book-open"></i>
+                No borrowing history yet.
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ - Frequently Asked Questions{% endblock %}
+
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="fas fa-question-circle"></i> Frequently Asked Questions</h1>
+        <p class="text-muted">Find answers to common questions</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="accordion" id="faqAccordion">
+            
+            <!-- General -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link w-100 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            <i class="fas fa-book"></i> How do I borrow a book?
+                        </button>
+                    </h5>
+                </div>
+                <div id="faq1" class="collapse show" data-bs-parent="#faqAccordion">
+                    <div class="card-body">
+                        <p>To borrow a book:</p>
+                        <ol>
+                            <li>Browse the catalog or search for a book</li>
+                            <li>Click on the book to view details</li>
+                            <li>Click the "Borrow Book" button</li>
+                            <li>The book will be added to your dashboard</li>
+                        </ol>
+                        <p>Books are loaned for 14 days. You can borrow up to 5 books at a time.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link w-100 text-start collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            <i class="fas fa-undo"></i> How do I return a book?
+                        </button>
+                    </h5>
+                </div>
+                <div id="faq2" class="collapse" data-bs-parent="#faqAccordion">
+                    <div class="card-body">
+                        <p>To return a book:</p>
+                        <ol>
+                            <li>Go to your Dashboard</li>
+                            <li>Find the book in "Currently Borrowed Books"</li>
+                            <li>Click the "Return" button</li>
+                            <li>Confirm the return</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link w-100 text-start collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            <i class="fas fa-magic"></i> How do recommendations work?
+                        </button>
+                    </h5>
+                </div>
+                <div id="faq3" class="collapse" data-bs-parent="#faqAccordion">
+                    <div class="card-body">
+                        <p>Our AI-powered recommendation system uses <strong>K-Nearest Neighbors (KNN)</strong> algorithm to suggest books you'll love:</p>
+                        <ul>
+                            <li>We analyze your borrowing history</li>
+                            <li>Find users with similar reading tastes</li>
+                            <li>Recommend books they enjoyed that you haven't read</li>
+                        </ul>
+                        <p>The more books you borrow, the better your recommendations become!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link w-100 text-start collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            <i class="fas fa-star"></i> Can I rate and review books?
+                        </button>
+                    </h5>
+                </div>
+                <div id="faq4" class="collapse" data-bs-parent="#faqAccordion">
+                    <div class="card-body">
+                        <p>Yes! You can rate and review any book you've borrowed:</p>
+                        <ul>
+                            <li>Go to the book's detail page</li>
+                            <li>Scroll to "Rate This Book" section</li>
+                            <li>Select 1-5 stars</li>
+                            <li>Optionally write a review</li>
+                            <li>Click "Submit Rating"</li>
+                        </ul>
+                        <p>Your ratings help other readers discover great books!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link w-100 text-start collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            <i class="fas fa-clock"></i> What happens if I don't return a book on time?
+                        </button>
+                    </h5>
+                </div>
+                <div id="faq5" class="collapse" data-bs-parent="#faqAccordion">
+                    <div class="card-body">
+                        <p>Overdue books will be marked with an "Overdue" badge on your dashboard. Please return them as soon as possible to allow other users to borrow them.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link w-100 text-start collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                            <i class="fas fa-search"></i> How do I search for books?
+                        </button>
+                    </h5>
+                </div>
+                <div id="faq6" class="collapse" data-bs-parent="#faqAccordion">
+                    <div class="card-body">
+                        <p>You can search for books in multiple ways:</p>
+                        <ul>
+                            <li><strong>Search Bar:</strong> Type in the navigation bar for instant suggestions</li>
+                            <li><strong>Browse by Genre:</strong> Filter books by genre on the catalog page</li>
+                            <li><strong>Trending:</strong> Check out popular books on the homepage</li>
+                            <li><strong>For You:</strong> Get personalized AI recommendations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-life-ring"></i> Need More Help?</h5>
+            </div>
+            <div class="card-body">
+                <p>Can't find what you're looking for?</p>
+                <a href="/support" class="btn btn-primary w-100 mb-2">
+                    <i class="fas fa-headset"></i> Contact Support
+                </a>
+                <a href="/catalog" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-book"></i> Browse Books
+                </a>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-info-circle"></i> Quick Stats</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>{{ "{:,}".format(stats.total_books if stats else 0) }}</strong> books available</p>
+                <p class="mb-2"><strong>{{ stats.total_genres if stats else 0 }}</strong> genres</p>
+                <p class="mb-0"><strong>{{ stats.total_users if stats else 0 }}</strong> active readers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

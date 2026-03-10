@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartLibrary - AI-Powered Recommendations{% endblock %}</title>
+    <link rel="icon" type="image/png" href="https://img.icons8.com/fluency/48/book.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+    
+    <style>
+        /* ═══════════════════════════════════════
+           DESIGN TOKENS
+        ═══════════════════════════════════════ */
+        :root {
+            --bg:         #0d0f14;
+            --bg2:        #13161e;
+            --bg3:        #1a1e2a;
+            --card:       #161b26;
+            --card-bg:    #161b26;
+            --card-hover: #1d2336;
+            --border:     #232840;
+            --border-glow: rgba(79,124,255,0.35);
+
+            --blue:       #4f7cff;
+            --blue-light: #7ba4ff;
+            --blue-dim:   rgba(79,124,255,0.12);
+            --gold:       #e8b84b;
+            --gold-light: #f5d07a;
+            --green:      #4ecb8a;
+            --pink:       #e86b8a;
+            --cyan:       #00d4ff;
+
+            --text:       #e8eaf2;
+            --muted:      #7a80a0;
+            --white:      #ffffff;
+
+            /* Legacy aliases */
+            --primary-blue: #4f7cff;
+            --dark-blue:    #2a55cc;
+            --light-blue:   #7ba4ff;
+            --black:        #0d0f14;
+            --dark-gray:    #13161e;
+            --medium-gray:  #1a1e2a;
+            --light-gray:   #e8eaf2;
+            --accent-blue:  #00d4ff;
+            --success:      #4ecb8a;
+            --warning:      #e8b84b;
+            --danger:       #e86b8a;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Starfield background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 8% 12%, rgba(255,255,255,0.55) 0%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 22% 38%, rgba(255,255,255,0.30) 0%, transparent 100%),
+                radial-gradient(1px 1px at 43% 8%, rgba(255,255,255,0.40) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: rgba(13,15,20,0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+            padding: 0;
+            min-height: 70px;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gold) !important;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover { transform: scale(1.05); }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.6rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(79,124,255,0.4);
+        }
+
+        .brand-text { line-height: 1.2; }
+        .brand-name { font-size: 1.4rem; font-weight: 700; }
+       
+
+        .nav-link {
+            color: var(--muted) !important;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text) !important;
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Search Bar */
+        .navbar-search {
+            position: relative;
+            max-width: 450px;
+            width: 100%;
+            margin: 0 2rem;
+        }
+
+        .navbar-search .search-input {
+            background: rgba(35,40,64,0.6);
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 10px 45px 10px 18px;
+            border-radius: 25px;
+            width: 100%;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-search .search-input:focus {
+            background: rgba(35,40,64,0.95);
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(79,124,255,0.2);
+            outline: none;
+        }
+
+        .navbar-search .search-input::placeholder { color: var(--muted); }
+
+        .navbar-search .search-button {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--blue);
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .navbar-search .search-button:hover {
+            background: var(--dark-blue);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Search Suggestions */
+        .search-suggestions {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border: 2px solid var(--blue);
+            border-radius: 16px;
+            max-height: 450px;
+            overflow-y: auto;
+            z-index: 9999;
+            display: none;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+        }
+
+        .search-suggestions.show { display: block; }
+
+        .suggestion-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .suggestion-item:hover {
+            background: rgba(79,124,255,0.15);
+            padding-left: 20px;
+        }
+
+        .suggestion-item:last-child { border-bottom: none; }
+
+        .suggestion-cover {
+            width: 40px;
+            height: 60px;
+            flex-shrink: 0;
+            border-radius: 4px;
+            background: var(--bg3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .suggestion-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .suggestion-info { flex: 1; min-width: 0; }
+        .suggestion-title { font-weight: 600; color: var(--white); margin-bottom: 2px; }
+        .suggestion-author { font-size: 0.85rem; color: var(--muted); }
+
+        /* Dropdown */
+        .dropdown-menu {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+            padding: 8px;
+        }
+
+        .dropdown-item {
+            color: var(--muted);
+            border-radius: 8px;
+            padding: 10px 14px;
+            transition: all 0.15s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--blue-dim);
+            color: var(--blue-light);
+        }
+
+        .dropdown-divider { border-color: var(--border); }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem 0 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.35);
+            color: var(--text);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(79,124,255,0.2);
+            border-color: var(--border-glow);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(79,124,255,0.25), rgba(42,85,204,0.25));
+            border-bottom: 1px solid var(--border);
+            border-radius: 16px 16px 0 0 !important;
+            font-weight: 600;
+            padding: 1rem 1.4rem;
+        }
+
+        .card-body { padding: 1.4rem; }
+
+        /* Buttons */
+        .btn {
+            font-weight: 500;
+            padding: 10px 24px;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 15px rgba(79,124,255,0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--blue-light), var(--blue));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79,124,255,0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--blue);
+            color: var(--blue-light);
+            background: var(--blue-dim);
+        }
+
+        .btn-success { background: linear-gradient(135deg, var(--green), #00a060); border: none; }
+        .btn-warning { background: linear-gradient(135deg, var(--gold), #d89000); border: none; }
+        .btn-danger { background: linear-gradient(135deg, var(--pink), #c05070); border: none; }
+
+        /* Forms */
+        .form-control, .form-select {
+            background: rgba(22,27,38,0.9);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 0.7rem 1rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(22,27,38,1);
+            border-color: var(--blue);
+            color: var(--white);
+            box-shadow: 0 0 0 3px rgba(79,124,255,0.2);
+            outline: none;
+        }
+
+        .form-control::placeholder { color: var(--muted); }
+        .form-label { font-size: 0.9rem; font-weight: 500; color: var(--muted); margin-bottom: 0.5rem; }
+
+        /* Modal */
+        .modal-content {
+            background: var(--card);
+            border: 2px solid var(--border-glow);
+            border-radius: 18px;
+            color: var(--text);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, rgba(79,124,255,0.2), rgba(0,212,255,0.1));
+            border-bottom: 1px solid var(--border);
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-title { color: var(--white); font-weight: 600; }
+        .modal-footer { border-top: 1px solid var(--border); }
+        .modal-backdrop { background-color: rgba(10,14,39,0.85); }
+        .btn-close { filter: invert(1) brightness(2); opacity: 0.8; }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+
+        .custom-toast {
+            background: var(--card);
+            border: 2px solid;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            margin-bottom: 1rem;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast-success { border-color: var(--green); }
+        .toast-danger { border-color: var(--pink); }
+        .toast-warning { border-color: var(--gold); }
+        .toast-info { border-color: var(--cyan); }
+
+        .toast-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            color: var(--white);
+        }
+
+        .toast-body { color: var(--light-gray); padding: 1rem; }
+
+        /* Footer */
+        footer {
+            background: rgba(13,15,20,0.98);
+            border-top: 1px solid var(--border);
+            padding: 3rem 0 2rem;
+            margin-top: auto;
+        }
+
+        footer h5, footer h6 { color: var(--blue-light); font-weight: 700; }
+        footer a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+        footer a:hover { color: var(--blue-light); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg2); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+
+        /* Utilities */
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+
+        .bg-primary { background: linear-gradient(135deg, var(--blue), var(--dark-blue)) !important; }
+        .bg-success { background: linear-gradient(135deg, var(--green), #00a060) !important; }
+        .bg-warning { background: linear-gradient(135deg, var(--gold), #d89000) !important; }
+        .bg-danger { background: linear-gradient(135deg, var(--pink), #c05070) !important; }
+        .bg-info { background: linear-gradient(135deg, var(--cyan), var(--blue)) !important; }
+
+        @media (max-width: 768px) {
+            .navbar-search { max-width: 100%; margin: 1rem 0; padding: 0 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg">
+            <div class="container">
+                <a class="navbar-brand" href="/">
+                    <div class="brand-logo">S</div>
+                    <div class="brand-text">
+                        <span class="brand-name">SmartLibrary</span>
+                 </div>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <!-- Search Bar -->
+                    <div class="navbar-search mx-auto d-none d-lg-block">
+                        <form action="/catalog/search" method="GET">
+                            <input type="text" 
+                                   class="search-input" 
+                                   id="searchInput"
+                                   name="q" 
+                                   placeholder="Search books, authors..." 
+                                   autocomplete="off">
+                            <button type="submit" class="search-button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <div class="search-suggestions" id="searchSuggestions"></div>
+                        </form>
+                    </div>
+
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/"><i class="fas fa-home"></i> Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/catalog"><i class="fas fa-book"></i> Browse</a>
+                        </li>
+                        {% if current_user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/recommendations"><i class="fas fa-magic"></i> For You</a>
+                        </li>
+                        {% if current_user.is_admin() %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin"><i class="fas fa-chart-line"></i> Admin</a>
+                        </li>
+                        {% endif %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> {{ current_user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                                <li><a class="dropdown-item" href="/lists/my-lists"><i class="fas fa-list"></i> My Lists</a></li>
+                                <li><a class="dropdown-item" href="/borrowing/history"><i class="fas fa-history"></i> My Books</a></li>
+                                {% if current_user.is_admin() %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/admin"><i class="fas fa-chart-line"></i> Admin</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                            </ul>
+                        </li>
+                        {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/auth/login"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-primary text-white px-3" href="/auth/register">
+                                <i class="fas fa-user-plus"></i> Join Now
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Toast Container -->
+        <div class="toast-container" id="toastContainer"></div>
+
+        <!-- Hidden Flash Messages -->
+        <div style="display: none;" id="flashMessages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div data-category="{{ category }}" data-message="{{ message }}"></div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="container">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <h5><i class="fas fa-book-reader"></i> SmartLibrary</h5>
+                        <p class="text-muted small">AI-Powered Book Discovery for Everyone</p>
+                    </div>
+                    <div class="col-md-2 mb-4">
+                        <h6>Quick Links</h6>
+                        <a href="/" class="d-block mb-2">Home</a>
+                        <a href="/catalog" class="d-block mb-2">Browse</a>
+                        {% if current_user.is_authenticated %}
+                        <a href="/dashboard" class="d-block mb-2">Dashboard</a>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <h6>Support</h6>
+                        <a href="/faq" class="d-block mb-2"><i class="fas fa-question-circle"></i> FAQ</a>
+                        <a href="/support" class="d-block mb-2"><i class="fas fa-life-ring"></i> Support</a>
+                    </div>
+                  </div>
+                <hr style="border-color: var(--border);">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="text-muted small mb-0">&copy; 2024 SmartLibrary. All rights reserved.</p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <span class="text-muted small">Made with <i class="fas fa-heart text-danger"></i> for book lovers</span>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Live Search Suggestions
+        const searchInput = document.getElementById('searchInput');
+        const searchSuggestions = document.getElementById('searchSuggestions');
+        let debounceTimer;
+
+        if (searchInput && searchSuggestions) {
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                const query = this.value.trim();
+                
+                if (query.length < 2) {
+                    searchSuggestions.classList.remove('show');
+                    return;
+                }
+                
+                debounceTimer = setTimeout(() => {
+                    fetch(`/api/search-suggestions?q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.results && data.results.length > 0) {
+                                searchSuggestions.innerHTML = data.results.map(book => `
+                                    <div class="suggestion-item" onclick="window.location.href='/catalog/${book.book_id}'">
+                                        <div class="suggestion-cover">
+                                            ${book.cover_url ? 
+                                                `<img src="${book.cover_url}" alt="${book.title}" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-book text-muted\\'></i>'">` 
+                                                : '<i class="fas fa-book text-muted"></i>'
+                                            }
+                                        </div>
+                                        <div class="suggestion-info">
+                                            <div class="suggestion-title">${book.title}</div>
+                                            <div class="suggestion-author">${book.author || 'Unknown'}</div>
+                                        </div>
+                                        <i class="fas fa-chevron-right" style="color: var(--muted); opacity: 0.5;"></i>
+                                    </div>
+                                `).join('');
+                                searchSuggestions.classList.add('show');
+                            } else {
+                                searchSuggestions.innerHTML = `
+                                    <div class="suggestion-item" style="cursor: default;">
+                                        <div class="suggestion-cover"><i class="fas fa-search text-muted"></i></div>
+                                        <div class="suggestion-info">
+                                            <div class="suggestion-title">No results</div>
+                                            <div class="suggestion-author">Try different keywords</div>
+                                        </div>
+                                    </div>
+                                `;
+                                searchSuggestions.classList.add('show');
+                            }
+                        })
+                        .catch(err => console.error('Search error:', err));
+                }, 300);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+                    searchSuggestions.classList.remove('show');
+                }
+            });
+        }
+
+        // Toast Notification System
+        function showToast(message, category = 'info') {
+            const toastContainer = document.getElementById('toastContainer');
+            const icons = {
+                'success': '<i class="fas fa-check-circle text-success" style="font-size: 1.5rem; margin-right: 0.5rem;"></i>',
+                'danger': '<i class="fas fa-times-circle text-danger" style="font-size: 1.5rem; margin-right: 0.5rem;"></i>',
+                'warning': '<i class="fas fa-exclamation-triangle text-warning" style="font-size: 1.5rem; margin-right: 0.5rem;"></i>',
+                'info': '<i class="fas fa-info-circle text-info" style="font-size: 1.5rem; margin-right: 0.5rem;"></i>'
+            };
+            const titles = { 'success': 'Success', 'danger': 'Error', 'warning': 'Warning', 'info': 'Info' };
+            
+            const toast = document.createElement('div');
+            toast.className = `custom-toast toast-${category}`;
+            toast.innerHTML = `
+                <div class="toast-header">
+                    ${icons[category]}
+                    <strong class="me-auto">${titles[category]}</strong>
+                    <button type="button" class="btn-close" onclick="this.closest('.custom-toast').remove()"></button>
+                </div>
+                <div class="toast-body">${message}</div>
+            `;
+            toastContainer.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        // Convert Flask flash messages to toasts
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashMessages = document.getElementById('flashMessages');
+            if (flashMessages) {
+                flashMessages.querySelectorAll('[data-message]').forEach(msg => {
+                    showToast(msg.getAttribute('data-message'), msg.getAttribute('data-category'));
+                });
+            }
+        });
+    </script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>

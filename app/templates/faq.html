@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% block title %}FAQ — SmartLibrary{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ═══════════════════════════════════════
+   FAQ PAGE
+═══════════════════════════════════════ */
+
+.page-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.6rem;
+}
+.page-header h1 {
+    font-family: 'Merriweather', serif; font-size: 1.4rem;
+    font-weight: 700; color: var(--white); margin: 0;
+}
+.page-header p { font-size: 0.82rem; color: var(--muted); margin: 0; }
+
+/* ── Layout ── */
+.faq-grid {
+    display: grid; grid-template-columns: 1fr 260px;
+    gap: 1.4rem; align-items: start;
+}
+@media(max-width:900px) { .faq-grid { grid-template-columns: 1fr; } }
+
+/* ── Accordion ── */
+.faq-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden; margin-bottom: 0.6rem;
+    transition: border-color 0.2s;
+}
+.faq-item.open { border-color: rgba(79,124,255,0.35); }
+
+.faq-trigger {
+    width: 100%; display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.95rem 1.2rem; background: transparent; border: none;
+    color: var(--white); cursor: pointer; text-align: left;
+    transition: background 0.2s;
+}
+.faq-trigger:hover { background: rgba(79,124,255,0.05); }
+
+.faq-icon {
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.82rem; background: var(--blue-dim);
+    border: 1px solid rgba(79,124,255,0.2); color: var(--blue-light);
+    transition: all 0.2s;
+}
+.faq-item.open .faq-icon {
+    background: rgba(79,124,255,0.2); border-color: rgba(79,124,255,0.4);
+}
+
+.faq-question {
+    flex: 1; font-size: 0.88rem; font-weight: 600; color: var(--white);
+}
+.faq-chevron {
+    font-size: 0.75rem; color: var(--muted); transition: transform 0.25s;
+    flex-shrink: 0;
+}
+.faq-item.open .faq-chevron { transform: rotate(180deg); color: var(--blue-light); }
+
+.faq-body {
+    display: none; padding: 0 1.2rem 1.1rem 4.15rem;
+    font-size: 0.85rem; color: var(--text); line-height: 1.7;
+    border-top: 1px solid var(--border);
+}
+.faq-item.open .faq-body { display: block; }
+
+.faq-body p { margin: 0.6rem 0; }
+.faq-body p:first-child { margin-top: 0.8rem; }
+.faq-body ol, .faq-body ul {
+    margin: 0.5rem 0; padding-left: 1.4rem;
+}
+.faq-body li { margin-bottom: 0.3rem; color: var(--text); }
+.faq-body strong { color: var(--white); }
+
+/* ── Sidebar cards ── */
+.sidebar-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; margin-bottom: 1rem;
+}
+.sidebar-card-header {
+    padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem; font-weight: 700; color: var(--white);
+    display: flex; align-items: center; gap: 0.5rem;
+    background: linear-gradient(135deg, rgba(79,124,255,0.1), rgba(0,212,255,0.05));
+}
+.sidebar-card-header i { color: var(--blue); }
+.sidebar-card-body { padding: 1.1rem; }
+
+.btn-support {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    width: 100%; padding: 9px 16px; border-radius: 20px; font-size: 0.85rem;
+    font-weight: 600; text-decoration: none; transition: all 0.2s; margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--blue), var(--dark-blue));
+    color: white; border: none; box-shadow: 0 3px 10px rgba(79,124,255,0.3);
+}
+.btn-support:hover { transform: translateY(-1px); color: white; box-shadow: 0 5px 16px rgba(79,124,255,0.45); }
+.btn-browse {
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    width: 100%; padding: 9px 16px; border-radius: 20px; font-size: 0.85rem;
+    font-weight: 600; text-decoration: none; transition: all 0.2s;
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+}
+.btn-browse:hover { border-color: var(--blue); color: var(--blue-light); }
+
+/* ── Quick stats ── */
+.stat-line {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.5rem 0; border-bottom: 1px solid rgba(35,40,64,0.5);
+    font-size: 0.82rem;
+}
+.stat-line:last-child { border-bottom: none; }
+.stat-line span { color: var(--muted); }
+.stat-line strong { color: var(--white); font-size: 0.95rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="fas fa-question-circle me-2" style="color:var(--blue);font-size:1.1rem;"></i>Frequently Asked Questions</h1>
+        <p>Find answers to common questions about SmartLibrary</p>
+    </div>
+</div>
+
+<div class="faq-grid">
+
+    <!-- ── Accordion ── -->
+    <div>
+
+        <div class="faq-item open" id="faq-1">
+            <button class="faq-trigger" onclick="toggleFaq('faq-1')">
+                <span class="faq-icon"><i class="fas fa-book"></i></span>
+                <span class="faq-question">How do I borrow a book?</span>
+                <i class="fas fa-chevron-down faq-chevron"></i>
+            </button>
+            <div class="faq-body">
+                <p>To borrow a book:</p>
+                <ol>
+                    <li>Browse the catalog or search for a book</li>
+                    <li>Click on the book to view its details</li>
+                    <li>Click the <strong>Borrow Book</strong> button</li>
+                    <li>The book will appear on your dashboard</li>
+                </ol>
+                <p>Books are loaned for <strong>14 days</strong>. You can borrow up to <strong>5 books</strong> at a time.</p>
+            </div>
+        </div>
+
+        <div class="faq-item" id="faq-2">
+            <button class="faq-trigger" onclick="toggleFaq('faq-2')">
+                <span class="faq-icon"><i class="fas fa-undo"></i></span>
+                <span class="faq-question">How do I return a book?</span>
+                <i class="fas fa-chevron-down faq-chevron"></i>
+            </button>
+            <div class="faq-body">
+                <p>To return a book:</p>
+                <ol>
+                    <li>Go to your <strong>Dashboard</strong></li>
+                    <li>Find the book under <strong>Currently Borrowed Books</strong></li>
+                    <li>Click the <strong>Return</strong> button and confirm</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="faq-item" id="faq-3">
+            <button class="faq-trigger" onclick="toggleFaq('faq-3')">
+                <span class="faq-icon"><i class="fas fa-magic"></i></span>
+                <span class="faq-question">How do recommendations work?</span>
+                <i class="fas fa-chevron-down faq-chevron"></i>
+            </button>
+            <div class="faq-body">
+                <p>Our AI recommendation system uses the <strong>K-Nearest Neighbors (KNN)</strong> algorithm:</p>
+                <ul>
+                    <li>We analyse your borrowing history</li>
+                    <li>Find readers with similar tastes</li>
+                    <li>Recommend books they loved that you haven't read yet</li>
+                </ul>
+                <p>The more you borrow, the better your recommendations become!</p>
+            </div>
+        </div>
+
+        <div class="faq-item" id="faq-4">
+            <button class="faq-trigger" onclick="toggleFaq('faq-4')">
+                <span class="faq-icon"><i class="fas fa-star"></i></span>
+                <span class="faq-question">Can I rate and review books?</span>
+                <i class="fas fa-chevron-down faq-chevron"></i>
+            </button>
+            <div class="faq-body">
+                <p>Yes! You can rate any book you've borrowed:</p>
+                <ul>
+                    <li>Go to the book's detail page</li>
+                    <li>Scroll to the <strong>Rate This Book</strong> section</li>
+                    <li>Select 1–5 stars and optionally write a review</li>
+                    <li>Click <strong>Submit Rating</strong></li>
+                </ul>
+                <p>Your ratings help other readers discover great books.</p>
+            </div>
+        </div>
+
+        <div class="faq-item" id="faq-5">
+            <button class="faq-trigger" onclick="toggleFaq('faq-5')">
+                <span class="faq-icon"><i class="fas fa-clock"></i></span>
+                <span class="faq-question">What happens if I don't return a book on time?</span>
+                <i class="fas fa-chevron-down faq-chevron"></i>
+            </button>
+            <div class="faq-body">
+                <p>Overdue books are marked with an <strong>Overdue</strong> badge on your dashboard. Please return them as soon as possible so other readers can borrow them.</p>
+            </div>
+        </div>
+
+        <div class="faq-item" id="faq-6">
+            <button class="faq-trigger" onclick="toggleFaq('faq-6')">
+                <span class="faq-icon"><i class="fas fa-search"></i></span>
+                <span class="faq-question">How do I search for books?</span>
+                <i class="fas fa-chevron-down faq-chevron"></i>
+            </button>
+            <div class="faq-body">
+                <p>There are several ways to find books:</p>
+                <ul>
+                    <li><strong>Search bar</strong> — type in the navigation bar for instant suggestions</li>
+                    <li><strong>Browse by genre</strong> — filter on the catalog page</li>
+                    <li><strong>Trending</strong> — popular books on the homepage</li>
+                    <li><strong>For You</strong> — personalised AI recommendations</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="faq-item" id="faq-7">
+            <button class="faq-trigger" onclick="toggleFaq('faq-7')">
+                <span class="faq-icon"><i class="fas fa-list"></i></span>
+                <span class="faq-question">What are reading lists?</span>
+                <i class="fas fa-chevron-down faq-chevron"></i>
+            </button>
+            <div class="faq-body">
+                <p>Reading lists let you organise books you want to read. You can:</p>
+                <ul>
+                    <li>Create multiple named lists (e.g. "To Read", "Favourites")</li>
+                    <li>Add any book from the catalog to a list</li>
+                    <li>Access your lists from <strong>My Lists</strong> in the menu</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <i class="fas fa-life-ring"></i> Need More Help?
+            </div>
+            <div class="sidebar-card-body">
+                <p style="font-size:0.82rem;color:var(--muted);margin:0 0 0.9rem;">Can't find what you're looking for?</p>
+                <a href="/support" class="btn-support">
+                    <i class="fas fa-headset"></i> Contact Support
+                </a>
+                <a href="/catalog" class="btn-browse">
+                    <i class="fas fa-book"></i> Browse Books
+                </a>
+            </div>
+        </div>
+
+        <div class="sidebar-card">
+            <div class="sidebar-card-header">
+                <i class="fas fa-chart-bar"></i> Library Stats
+            </div>
+            <div class="sidebar-card-body">
+                <div class="stat-line">
+                    <span>Books available</span>
+                    <strong>{{ "{:,}".format(stats.total_books if stats else 0) }}</strong>
+                </div>
+                <div class="stat-line">
+                    <span>Genres</span>
+                    <strong>{{ stats.total_genres if stats else 0 }}</strong>
+                </div>
+                <div class="stat-line">
+                    <span>Active readers</span>
+                    <strong>{{ stats.total_users if stats else 0 }}</strong>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleFaq(id) {
+    const item = document.getElementById(id);
+    const isOpen = item.classList.contains('open');
+    // close all
+    document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+    // open clicked if it was closed
+    if (!isOpen) item.classList.add('open');
+}
+</script>
+{% endblock %}
